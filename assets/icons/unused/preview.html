@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unused Bardo icons</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; padding: 24px 16px; background: #fff; color: #261118; font-family: system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 0 0 20px; color: #4a3d42; font-size: 14px; }
+  h2 { font-size: 14px; margin: 20px 0 8px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px; font-size: 12px; text-align: center; }
+  .cream .cell { background: #4a3940; color: #f8eed7; }
+  .dark .cell { background: #f1e7cf; color: #261118; }
+  img { width: 36px; height: 36px; }
+</style>
+</head>
+<body>
+  <h1>Unused icons</h1>
+  <p>Drawn for the brand kit but not on any screen in the app yet. Same set in two colors.</p>
+  <h2>Cream (for dark backgrounds)</h2>
+  <div class="grid cream" id="cream"></div>
+  <h2>Dark ink (for light backgrounds)</h2>
+  <div class="grid dark" id="dark"></div>
+<script>
+  const names = ['arrow-left', 'arrow-up', 'arrow-down', 'chevron-up', 'grab-handle-double', 'more', 'external', 'scan'];
+  for (const set of ['cream', 'dark'])
+    document.getElementById(set).innerHTML = names.map(n =>
+      `<div class="cell"><img src="${set}/${n}.svg" alt=""><span>${n}</span></div>`).join('');
+</script>
+</body>
+</html>
