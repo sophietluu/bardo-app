@@ -172,6 +172,7 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 .item { padding: 10px 12px 10px 8px; gap: 12px; }
 .item-main { gap: 20px; }
 .item-photo { width: 72px; height: 72px; border: none; font-size: 0; position: relative; display: block; object-fit: contain; margin-left: -8px; }
+.rc2-item .item-photo { margin-left: 4px; }   /* reorder card: same inset as the menu rows */
 /* Simple glass silhouette until per-drink illustrations exist */
 .item-title { border-bottom: 1.2px solid var(--ink); font-size: 16px; padding-bottom: 3px; }
 .item-text .muted { font-size: 11px; line-height: 15px; }
@@ -754,7 +755,7 @@ const drinkArtFor = (id, opt) => {
   const hit = tries.find(t => t && have.includes(t));
   return hit ? base.replace(/\.svg$/, `--${hit}.svg`) : base;
 };
-const drinkArt = (id, cls, opt) => `<img class="${cls}" src="${drinkArtFor(id, opt)}" alt="" aria-hidden="true">`;
+const drinkArt = (id, cls, opt) => `<img class="${cls}" src="${drinkArtFor(id, opt)}?v=2" alt="" aria-hidden="true">`;   // ?v=2: drawn at 400px for sharp phone screens
 const order = id => state.orders.find(o => o.id === id);
 const current = () => state.stack[state.stack.length - 1];
 const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
@@ -1598,7 +1599,7 @@ const quizLabel = (q, v) => (q.options.find(o => o[0] === v) || [])[1];
 function quizOptions(q, z) {
   return `<div class="q-tiles q-compact ${q.options.length === 3 ? 'q-three' : ''}">
     ${q.options.map(([v, l]) => `<button class="q-tile" aria-pressed="${z.answers[q.key] === v}" onclick="quizAnswer('${q.key}','${v}')">
-      <span class="q-ico"><img src="${QUIZ_ICON_FILES[q.key][v]}?v=3" alt=""></span><span class="q-label">${l}</span></button>`).join('')}
+      <span class="q-ico"><img src="${QUIZ_ICON_FILES[q.key][v]}?v=4" alt=""></span><span class="q-label">${l}</span></button>`).join('')}
   </div>`;
 }
 function quizResults(a) {
