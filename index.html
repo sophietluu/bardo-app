@@ -755,7 +755,8 @@ const drinkArtFor = (id, opt) => {
   const hit = tries.find(t => t && have.includes(t));
   return hit ? base.replace(/\.svg$/, `--${hit}.svg`) : base;
 };
-const drinkArt = (id, cls, opt) => `<img class="${cls}" src="${drinkArtFor(id, opt)}?v=2" alt="" aria-hidden="true">`;   // ?v=2: drawn at 400px for sharp phone screens
+// PNG copies of the drawings: phone Safari draws the SVGs' hand-drawn edge filter blurry, PNGs stay sharp
+const drinkArt = (id, cls, opt) => `<img class="${cls}" src="${drinkArtFor(id, opt).replace(/\.svg$/, '.png')}" alt="" aria-hidden="true">`;
 const order = id => state.orders.find(o => o.id === id);
 const current = () => state.stack[state.stack.length - 1];
 const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
@@ -1599,7 +1600,7 @@ const quizLabel = (q, v) => (q.options.find(o => o[0] === v) || [])[1];
 function quizOptions(q, z) {
   return `<div class="q-tiles q-compact ${q.options.length === 3 ? 'q-three' : ''}">
     ${q.options.map(([v, l]) => `<button class="q-tile" aria-pressed="${z.answers[q.key] === v}" onclick="quizAnswer('${q.key}','${v}')">
-      <span class="q-ico"><img src="${QUIZ_ICON_FILES[q.key][v]}?v=4" alt=""></span><span class="q-label">${l}</span></button>`).join('')}
+      <span class="q-ico"><img src="${QUIZ_ICON_FILES[q.key][v].replace(/\.svg$/, '.png')}" alt=""></span><span class="q-label">${l}</span></button>`).join('')}
   </div>`;
 }
 function quizResults(a) {
