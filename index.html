@@ -784,14 +784,15 @@ const drink = id => DRINKS.find(d => d.id === id);
 // Each drink's top-down drawing lives in assets/drinks/<id>-<name>.svg (e.g. c1-margarita.svg)
 const drinkArtSrc = id => { const d = drink(id); return `assets/drinks/${d.id}-${d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.svg`; };
 // Pictures for the garnish & ice choices: <drink>--<garnish>[--no-ice].svg (only where the change shows in the picture)
-const DRINK_ART_VARIANTS = {"c1": ["no-salt", "half-salt"], "c2": ["extra-mint", "no-garnish", "no-ice", "extra-mint--no-ice", "no-garnish--no-ice"], "c3": ["no-garnish"], "c4": ["no-garnish"], "c5": ["no-ice", "cherry", "cherry--no-ice", "both", "both--no-ice"], "h1": ["no-garnish"], "h2": ["no-garnish"], "h3": ["no-garnish"], "h5": ["no-garnish"], "h6": ["no-garnish"], "h7": ["coconut-rim", "no-garnish"], "h8": ["lime-wedge", "no-garnish"], "x1": ["no-garnish", "no-ice", "no-garnish--no-ice"], "f1": ["no-garnish"]};
+const DRINK_ART_VARIANTS = {"c1": ["no-salt", "half-salt"], "c2": ["extra-mint", "no-garnish", "no-ice", "extra-mint--no-ice", "no-garnish--no-ice"], "c3": ["no-garnish"], "c4": ["no-garnish"], "c5": ["no-ice", "cherry", "cherry--no-ice", "both", "both--no-ice"], "h1": ["no-garnish"], "h2": ["no-garnish"], "h3": ["no-garnish"], "h5": ["no-garnish"], "h6": ["no-garnish"], "h7": ["coconut-rim", "no-garnish"], "h8": ["lime-wedge", "no-garnish"], "x1": ["no-garnish", "no-ice", "no-garnish--no-ice"], "f1": ["no-garnish", "no-ice", "no-garnish--no-ice", "light-ice", "no-garnish--light-ice"]};
 const drinkArtFor = (id, opt) => {
   const base = drinkArtSrc(id), d = drink(id), have = DRINK_ART_VARIANTS[d.id] || [];
   if (!opt) return base;
   const slug = v => v.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const g = opt.garnish && opt.garnish !== d.garnish[0] ? slug(opt.garnish) : '';
   const noIce = opt.ice === 'No' || opt.ice === 'none';
-  const tries = [[g, noIce ? 'no-ice' : ''], [g, ''], ['', noIce ? 'no-ice' : '']].map(t => t.filter(Boolean).join('--'));
+  const iceTag = noIce ? 'no-ice' : /^light$/i.test(opt.ice || '') ? 'light-ice' : '';
+  const tries = [[g, iceTag], [g, ''], ['', iceTag]].map(t => t.filter(Boolean).join('--'));
   const hit = tries.find(t => t && have.includes(t));
   return hit ? base.replace(/\.svg$/, `--${hit}.svg`) : base;
 };
