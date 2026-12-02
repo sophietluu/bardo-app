@@ -202,9 +202,9 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 @media (prefers-reduced-motion: reduce) { .wander-bunny img, .phone .wander-bunny.hop img { animation: none; } }
 
 .wander:last-child { padding-bottom: 20px; }
-.wander-actions { display: flex; gap: 8px; margin-top: 14px; }
+.wander-actions { display: flex; justify-content: center; margin-top: 16px; align-self: stretch; }
 .phone[data-palette] .wander-pill { border: none; border-radius: 999px; padding: 9px 16px; font-size: 13px; background: var(--surface); color: var(--text); }
-.phone[data-palette] .wander-pill.primary { background: var(--accent); }
+.phone[data-palette] .wander-pill.primary { background: var(--accent); padding: 14px 36px; font-size: 16px; min-width: 200px; }
 
 .fake-qr { width: 104px; height: 104px; flex: none; display: block; }
 
@@ -2359,7 +2359,7 @@ function ckCancel() { ckClose(); state.drawer = true; render(); }
 const SCENES = [
   { k: 'checkout', name: 'First send: name and payment', note: 'The One last thing sheet' },
   { k: 'party', name: 'Tab: Party, open', note: 'Your code, scan a friend, Ben covering you' },
-  { k: 'menuend', name: 'Menu: the end of the menu', note: 'Bunny, quote, Help me pick and Back to top' },
+  { k: 'menuend', name: 'Menu: the end of the menu', note: 'Bunny, quote and Help me pick' },
   { k: 'bars',    name: 'Menu: all three bottom bars', note: 'Cart bar, order tracker and Tab bar together' },
   { k: 'cart',    name: '"Not sent yet" receipt', note: 'Total vs stub price, footer line' },
   { k: 'popup',   name: 'First-drink popup', note: 'Popup message' },
@@ -2401,7 +2401,6 @@ function menuEnd() {
       <p class="wander-sub">You've reached the end of the menu.</p>
       <div class="wander-actions">
         <button class="wander-pill primary" onclick="go('quiz')">Help me pick</button>
-        <button class="wander-pill" onclick="$('#content').scrollTo({ top: 0, behavior: 'smooth' })">Back to top <span aria-hidden="true">↑</span></button>
       </div>
     </div>`;
 }
