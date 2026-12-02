@@ -268,7 +268,10 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 @media (max-width: 500px) {
   :root { --status: max(env(safe-area-inset-top), 10px); --home: max(env(safe-area-inset-bottom), 8px); }
   html, body { height: 100%; }
-  body { padding: 0; display: block; background: #4a3940; overscroll-behavior: none; }
+  /* Pin the page so iOS doesn't rubber-band it; only the menu list scrolls and bounces.
+     If the page does bounce, the top shows plum and the bottom shows the Tab bar's dark color. */
+  html { background: linear-gradient(#4a3940 50%, #2e2227 50%); overscroll-behavior: none; }
+  body { padding: 0; display: block; background: transparent; overscroll-behavior: none; position: fixed; inset: 0; overflow: hidden; }
   .phone { width: 100vw; height: 100vh; height: 100dvh; border: none; }
   .phone input, .phone textarea { font-size: 16px; }   /* 16px or more: iOS doesn't zoom in on tap */
 }
