@@ -691,9 +691,9 @@ details summary { color: inherit; }
 //   ingredients = what's in it, shown on your Tab
 //   cat / body  = used by the "Not sure what you want?" questions
 const DRINKS = [
-  // Featured (shown as a photo card at the top of the menu)
-  { id: 'f1', section: 'Featured', featured: true, photo: 'assets/drinks/f1-citrus-ribbon.jpg', name: 'Citrus Ribbon', price: 13,
-    spirits: ['Zero-proof', 'Gin'], def: 'Zero-proof', garnish: ['Lemon ribbon', 'No garnish'],
+  // Featured (shown as a photo card at the top of the menu). Free demo drink, zero-proof only.
+  { id: 'f1', section: 'Featured', featured: true, photo: 'assets/drinks/f1-citrus-ribbon.jpg', name: 'Citrus Ribbon', price: 0,
+    spirits: ['Zero-proof'], def: 'Zero-proof', garnish: ['Lemon ribbon', 'No garnish'],
     notes: ['lemon', 'elderflower', 'soda'], ingredients: ['lemon', 'elderflower', 'soda'], cat: 'Citrusy', body: 'light' },
   // Classics
   { id: 'c1', section: 'Classics', name: 'Margarita',        price: 14, spirits: ['Tequila'], def: 'Tequila', garnish: ['Salt rim', 'Half salt', 'No salt'],
@@ -1339,7 +1339,7 @@ function renderMenuList() {
             <img class="feat-photo" src="${d.photo}" alt="${d.name}, a tall highball with a lemon peel ribbon">
             <div class="feat-text">
               <div class="item-title"><strong>${d.name}</strong><span>$${d.price}</span></div>
-              <span class="muted">${d.notes.join(' · ')} · spirit optional</span>
+              <span class="muted">${d.notes.join(' · ')}</span>
             </div>
           </button>
           <button class="item-add" onclick="go('detail',{id:'${d.id}'})" aria-label="Customize and add ${d.name}">+</button>
@@ -1718,11 +1718,11 @@ function optGroup(label, key, options) {
 }
 function detailGroups(d) {
   return [
-    { key: 'spirit', label: 'Spirit', options: d.spirits.map(v => ({ v, label: v })) },
+    d.spirits.length > 1 && { key: 'spirit', label: 'Spirit', options: d.spirits.map(v => ({ v, label: v })) },
     { key: 'sweet', label: 'Sweetness', options: ['Less', 'Regular', 'More'].map(v => ({ v, label: SWEET_LABEL[v] })) },
     { key: 'garnish', label: 'Garnish & rim', options: d.garnish.map(v => ({ v, label: v })) },
     { key: 'ice', label: 'Ice', options: [{ v: 'Regular', label: 'Regular' }, { v: 'Light', label: 'Light' }, { v: 'No', label: 'None' }] },
-  ];
+  ].filter(Boolean);
 }
 // "Make it a double" sits under Spirit, only when a spirit is chosen (never for Zero-proof)
 function doubleToggle(sel) {
