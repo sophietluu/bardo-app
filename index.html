@@ -172,7 +172,18 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 .item { padding: 10px 12px 10px 8px; gap: 12px; }
 .item-main { gap: 20px; }
 .item-photo { width: 72px; height: 72px; border: none; font-size: 0; position: relative; display: block; object-fit: contain; margin-left: -8px; }
-.rc2-item .item-photo { margin-left: 4px; }   /* reorder card: same inset as the menu rows */
+.rc2-item .item-photo { margin-left: 4px; }
+/* Photo drinks (featured): crop to a rounded square wherever a drawing would sit */
+img.is-photo { object-fit: cover; border-radius: 12px; }
+.item-photo.is-photo { margin-left: 0; width: 64px; height: 64px; }
+.detail-art.is-photo { border-radius: 18px; }
+/* Featured card: big photo on top, menu-row text below */
+.feat { position: relative; background: var(--cream); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.phone .feat-main { display: block; width: 100%; padding: 0; background: none; border: none; text-align: left; color: inherit; border-radius: 0; }
+.feat-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 45%; }
+.feat-text { display: flex; flex-direction: column; gap: 3px; padding: 10px 52px 12px 14px; }
+.feat-text .muted { font-size: 11px; line-height: 15px; }
+.phone .feat .item-add { position: absolute; right: 12px; bottom: 14px; }   /* reorder card: same inset as the menu rows */
 /* Simple glass silhouette until per-drink illustrations exist */
 .item-title { border-bottom: 1.2px solid var(--ink); font-size: 16px; padding-bottom: 3px; }
 .item-text .muted { font-size: 11px; line-height: 15px; }
@@ -680,6 +691,10 @@ details summary { color: inherit; }
 //   ingredients = what's in it, shown on your Tab
 //   cat / body  = used by the "Not sure what you want?" questions
 const DRINKS = [
+  // Featured (shown as a photo card at the top of the menu)
+  { id: 'f1', section: 'Featured', featured: true, photo: 'assets/drinks/f1-citrus-ribbon.jpg', name: 'Citrus Ribbon', price: 13,
+    spirits: ['Zero-proof', 'Gin'], def: 'Zero-proof', garnish: ['Lemon ribbon', 'No garnish'],
+    notes: ['lemon', 'elderflower', 'soda'], ingredients: ['lemon', 'elderflower', 'soda'], cat: 'Citrusy', body: 'light' },
   // Classics
   { id: 'c1', section: 'Classics', name: 'Margarita',        price: 14, spirits: ['Tequila'], def: 'Tequila', garnish: ['Salt rim', 'Half salt', 'No salt'],
     notes: ['tequila', 'lime', 'orange liqueur'], ingredients: ['tequila', 'lime', 'orange liqueur'], cat: 'Citrusy', body: 'light' },
@@ -784,7 +799,9 @@ const drinkArtFor = (id, opt) => {
   return hit ? base.replace(/\.svg$/, `--${hit}.svg`) : base;
 };
 // PNG copies of the drawings: phone Safari draws the SVGs' hand-drawn edge filter blurry, PNGs stay sharp
-const drinkArt = (id, cls, opt) => `<img class="${cls}" src="${drinkArtFor(id, opt).replace(/\.svg$/, '.png')}" alt="" aria-hidden="true">`;
+const drinkArt = (id, cls, opt) => drink(id).photo
+  ? `<img class="${cls} is-photo" src="${drink(id).photo}" alt="" aria-hidden="true">`
+  : `<img class="${cls}" src="${drinkArtFor(id, opt).replace(/\.svg$/, '.png')}" alt="" aria-hidden="true">`;
 const order = id => state.orders.find(o => o.id === id);
 const current = () => state.stack[state.stack.length - 1];
 const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
@@ -1314,7 +1331,21 @@ function renderMenuList() {
           </button>
           <button class="item-add" onclick="go('detail',{id:'${d.id}'})" aria-label="Customize and add ${d.name}">+</button>
         </div>`;
-  $('#menuList').innerHTML = list.length ? SECTIONS.map(sec => {
+  const feat = list.filter(d => d.featured).map(d => `
+      <div class="stack" style="margin-bottom:16px">
+        <h3 class="menu-sec">Featured</h3>
+        <div class="feat">
+          <button class="feat-main" onclick="go('detail',{id:'${d.id}'})">
+            <img class="feat-photo" src="${d.photo}" alt="${d.name}, a tall highball with a lemon peel ribbon">
+            <div class="feat-text">
+              <div class="item-title"><strong>${d.name}</strong><span>$${d.price}</span></div>
+              <span class="muted">${d.notes.join(' · ')} · spirit optional</span>
+            </div>
+          </button>
+          <button class="item-add" onclick="go('detail',{id:'${d.id}'})" aria-label="Customize and add ${d.name}">+</button>
+        </div>
+      </div>`).join('');
+  $('#menuList').innerHTML = list.length ? feat + SECTIONS.map(sec => {
     const items = list.filter(d => d.section === sec.name);
     return items.length ? `
       <div class="stack" style="margin-bottom:16px">
