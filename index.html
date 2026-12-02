@@ -281,7 +281,7 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 
 /* Count badge ("① not sent yet"): reads clearly as a number */
 .count-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; margin-right: 4px;
-  border-radius: 999px; background: var(--text, #f8eed7); color: var(--accent, #bc431a); font: 700 13px/1 -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif; vertical-align: 1px; }
+  border-radius: 999px; background: var(--text, #f8eed7); color: var(--accent, #bc431a); font: 400 13px/1 var(--font); vertical-align: 1px; }
 #addnote .count-badge { background: rgba(248, 238, 215, .85); color: #3a2c32; min-width: 17px; height: 17px; font-size: 11px; }
 
 /* Bottom bars: dark */
@@ -2275,7 +2275,7 @@ function slideDone(input, id) {
 }
 function renderToast() { $('#toast').textContent = state.toast; }
 
-// Drink count as a small round badge: Alata's 1 looks like a capital I, so the badge uses a font whose 1 has a flag
+// Drink count as a small round badge, so a lone 1 reads as a number (Alata's 1 looks like a capital I)
 const countBadge = n => `<span class="count-badge" aria-label="${n}">${n}</span>`;
 // "Drink added" feedback for every drink after the first (the first gets the "not sent yet" popup):
 // a card slides down from the top with a check, "Mojito added", how many are waiting, and Review.
