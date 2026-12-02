@@ -2271,7 +2271,7 @@ function slideDone(input, id) {
 function renderToast() { $('#toast').textContent = state.toast; }
 
 // "Not sent yet" for one drink; the count only appears once there's more than one (a lone 1 in Alata looks like an I)
-const notSent = n => n > 1 ? `${n} not sent yet` : 'Not sent yet';
+const notSent = n => n > 1 ? `${n} Not sent yet` : 'Not sent yet';
 // "Drink added" feedback for every drink after the first (the first gets the "not sent yet" popup):
 // a card slides down from the top with a check, "Mojito added", how many are waiting, and Review.
 function announceAdd(name) {
