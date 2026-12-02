@@ -279,11 +279,6 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 .oi-stock .out { color: var(--text-muted); text-decoration: line-through; }
 .oi-stock .out > span { color: #e0805c; text-decoration: none; display: inline-block; }
 
-/* Count badge ("① not sent yet"): reads clearly as a number */
-.count-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; margin-right: 4px;
-  border-radius: 999px; background: var(--text, #f8eed7); color: var(--accent, #bc431a); font: 600 15px/1 var(--wordmark); padding-top: 2px; vertical-align: 1px; }
-#addnote .count-badge { background: rgba(248, 238, 215, .85); color: #3a2c32; min-width: 17px; height: 17px; font-size: 12px; }
-
 /* Bottom bars: dark */
 #cartbar, #tabbar { background: var(--ink); border-top: none; }
 #tabbar { border-top: 1px solid rgba(196, 191, 172, .2); }
@@ -2159,7 +2154,7 @@ function render() {
   // Not-sent-yet bar: on every screen while the cart has something; opens the drawer
   $('#cartbar').innerHTML = state.cart.length
     ? `<button class="cc" onclick="openCart()">
-        <span class="cc-main"><span class="cc-count">${countBadge(cartCount())} not sent yet</span><span class="cc-sub">Tap to review</span></span>
+        <span class="cc-main"><span class="cc-count">${notSent(cartCount())}</span><span class="cc-sub">Tap to review</span></span>
         <span class="cc-total">${money(cartTotal())} <span aria-hidden="true">›</span></span>
       </button>`
     : '';
@@ -2275,14 +2270,14 @@ function slideDone(input, id) {
 }
 function renderToast() { $('#toast').textContent = state.toast; }
 
-// Drink count as a small round badge in Gluten, whose 1 has a flag (Alata's 1 looks like a capital I)
-const countBadge = n => `<span class="count-badge" aria-label="${n}">${n}</span>`;
+// "Not sent yet" for one drink; the count only appears once there's more than one (a lone 1 in Alata looks like an I)
+const notSent = n => n > 1 ? `${n} not sent yet` : 'Not sent yet';
 // "Drink added" feedback for every drink after the first (the first gets the "not sent yet" popup):
 // a card slides down from the top with a check, "Mojito added", how many are waiting, and Review.
 function announceAdd(name) {
   addNote('an-banner', `
     <span class="an-check" aria-hidden="true">✓</span>
-    <span class="an-text"><strong>${name} added</strong><span class="muted">${countBadge(cartCount())} not sent yet</span></span>
+    <span class="an-text"><strong>${name} added</strong><span class="muted">${notSent(cartCount())}</span></span>
     <button onclick="hideAddNote(); openCart()">Review</button>`, 2600);
 }
 // The card lives outside render(), so screen updates don't wipe it
