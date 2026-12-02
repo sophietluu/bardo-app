@@ -255,7 +255,11 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 /* Gluten, the logo's font: the Menu and Tab titles, the menu's section headings, and the line at the end of the menu */
 .phone .menu-title, .phone .menu-sec { font-family: var(--wordmark); font-weight: 600; letter-spacing: .01em; }
 /* Where you're ordering: a small line under the Menu title */
-.venue { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); margin-top: -18px; }
+.venue { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); margin-top: -8px; }
+/* Menu title: fixed above the list (not inside it), so the list's scrollbar starts below it */
+#menuhead { flex: none; padding: 20px var(--side) 6px; }
+#menuhead[hidden] { display: none; }
+#menuhead h1 { margin: 0; }
 .venue strong { font-weight: 400; color: var(--text); }
 .phone .menu-sec { font-size: 26px; line-height: 1.15; margin: 0 0 2px; font-weight: 400; }
 .phone .wander-line { font-family: var(--wordmark); font-weight: 400; font-style: normal; font-size: 20px; }
@@ -268,6 +272,13 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
   .phone { width: 100vw; height: 100vh; height: 100dvh; border: none; }
   .phone input, .phone textarea { font-size: 16px; }   /* 16px or more: iOS doesn't zoom in on tap */
 }
+
+/* Typed order, off the menu: a small tag and the bar's ingredient check */
+.oi-off { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; vertical-align: 2px; background: rgba(0, 0, 0, .22); color: var(--text-muted); }
+.oi-stock { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.oi-stock .have > span { color: #8fd18a; }
+.oi-stock .out { color: var(--text-muted); text-decoration: line-through; }
+.oi-stock .out > span { color: #e0805c; text-decoration: none; display: inline-block; }
 
 /* Bottom bars: dark */
 #cartbar, #tabbar { background: var(--ink); border-top: none; }
@@ -637,6 +648,7 @@ details summary { color: inherit; }
   <div id="banner"></div>
   <div id="readypill"></div>
   <div id="topbar"></div>
+  <div id="menuhead" hidden><h1 class="menu-title">Menu</h1></div>
   <div id="content"></div>
   <div id="cartbar"></div>
   <div id="trackbar"></div>
@@ -695,6 +707,20 @@ const DRINKS = [
   { id: 'h8', section: 'House drinks', name: 'Honey Pear Mule', price: 12, spirits: ['Zero-proof', 'Vodka'], def: 'Zero-proof', garnish: ['Pear slice', 'Lime wedge', 'No garnish'],
     notes: ['pear', 'honey', 'ginger beer'], ingredients: ['pear', 'honey', 'ginger beer'], cat: 'Sweet', body: 'light' },
 ];
+// Off-menu classics: not listed, but you can ask for them in your own words.
+// The bar checks the recipe against what it has behind the bar tonight.
+const BAR_STOCK = ['gin', 'zero-proof gin', 'vodka', 'rum', 'tequila', 'bourbon', 'whiskey', 'aperol', 'tonic water', 'soda', 'ginger beer',
+  'lime', 'lemon', 'orange', 'mint', 'sugar', 'bitters', 'sweet vermouth', 'prosecco', 'espresso', 'coffee liqueur'];
+const OFF_MENU = [
+  { id: 'x1', section: 'Off menu', offMenu: true, name: 'Gin and Tonic', aliases: ['gin and tonic', 'gin & tonic', 'gin n tonic', 'gin tonic', 'g&t', 'g and t'],
+    price: 11, spirits: ['Gin', 'Zero-proof'], def: 'Gin', garnish: ['Lime wheel', 'No garnish'],
+    notes: ['gin', 'tonic', 'lime'], ingredients: ['gin', 'tonic water', 'lime'], cat: 'Bitter', body: 'light' },
+  { id: 'x2', section: 'Off menu', offMenu: true, name: 'Negroni', aliases: ['negroni'],
+    price: 14, spirits: ['Gin'], def: 'Gin', garnish: ['Orange peel', 'No garnish'],
+    notes: ['gin', 'campari', 'sweet vermouth'], ingredients: ['gin', 'Campari', 'sweet vermouth'], cat: 'Bitter', body: 'rich' },
+];
+DRINKS.push(...OFF_MENU);
+const onMenu = d => !d.offMenu;
 const SECTIONS = [
   { name: 'Classics', sub: '' },
   { name: 'House drinks', sub: 'Spirit optional' },
@@ -744,7 +770,7 @@ const drink = id => DRINKS.find(d => d.id === id);
 // Each drink's top-down drawing lives in assets/drinks/<id>-<name>.svg (e.g. c1-margarita.svg)
 const drinkArtSrc = id => { const d = drink(id); return `assets/drinks/${d.id}-${d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.svg`; };
 // Pictures for the garnish & ice choices: <drink>--<garnish>[--no-ice].svg (only where the change shows in the picture)
-const DRINK_ART_VARIANTS = {"c1": ["no-salt", "half-salt"], "c2": ["extra-mint", "no-garnish", "no-ice", "extra-mint--no-ice", "no-garnish--no-ice"], "c3": ["no-garnish"], "c4": ["no-garnish"], "c5": ["no-ice", "cherry", "cherry--no-ice", "both", "both--no-ice"], "h1": ["no-garnish"], "h2": ["no-garnish"], "h3": ["no-garnish"], "h5": ["no-garnish"], "h6": ["no-garnish"], "h7": ["coconut-rim", "no-garnish"], "h8": ["lime-wedge", "no-garnish"]};
+const DRINK_ART_VARIANTS = {"c1": ["no-salt", "half-salt"], "c2": ["extra-mint", "no-garnish", "no-ice", "extra-mint--no-ice", "no-garnish--no-ice"], "c3": ["no-garnish"], "c4": ["no-garnish"], "c5": ["no-ice", "cherry", "cherry--no-ice", "both", "both--no-ice"], "h1": ["no-garnish"], "h2": ["no-garnish"], "h3": ["no-garnish"], "h5": ["no-garnish"], "h6": ["no-garnish"], "h7": ["coconut-rim", "no-garnish"], "h8": ["lime-wedge", "no-garnish"], "x1": ["no-garnish", "no-ice", "no-garnish--no-ice"]};
 const drinkArtFor = (id, opt) => {
   const base = drinkArtSrc(id), d = drink(id), have = DRINK_ART_VARIANTS[d.id] || [];
   if (!opt) return base;
@@ -1236,7 +1262,6 @@ function menuScreen() {
   const last = lastPickedUp();
   const active = [...state.orders].reverse().find(o => !o.closed);
   return `
-    <h1 class="sticky-title menu-title">Menu</h1>
     <div class="venue"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
       <span>Ordering at <strong>Bitter Bar</strong> · Boulder, CO</span></div>
     ${last ? reorderCard(last) : orderInput()}
@@ -1273,7 +1298,7 @@ function reorderCard(last) {
 }
 function renderMenuList() {
   const q = state.search.trim().toLowerCase();
-  const list = DRINKS.filter(d =>
+  const list = DRINKS.filter(d => onMenu(d) &&
     (state.spiritFilter === 'any' || (state.spiritFilter === 'spirit' ? canSpirit(d) : canZero(d))) &&
     (!q || (d.name + ' ' + d.notes.join(' ') + ' ' + d.cat).toLowerCase().includes(q)));
   const row = d => `
@@ -1330,15 +1355,16 @@ const UNDERSTOOD = [ZERO_RE, SPIRITED_RE, DOUBLE_RE, LESS_SWEET_RE, MORE_SWEET_R
 function parseOrder(raw) {
   const text = raw.toLowerCase().trim();
   // Drink: by name (handles plurals like "two slow burns")
-  let d = DRINKS.find(x => text.includes(x.name.toLowerCase()));
+  let said = '';
+  let d = DRINKS.find(x => [x.name.toLowerCase(), ...(x.aliases || [])].some(n => text.includes(n) && (said = n)));
   if (!d) {
     // No name: suggest by ingredient / note words
-    const scored = DRINKS.map(x => ({ x, s: x.notes.filter(n => n.toLowerCase().split(' ').some(w => w.length > 3 && text.includes(w))).length }))
+    const scored = DRINKS.filter(onMenu).map(x => ({ x, s: x.notes.filter(n => n.toLowerCase().split(' ').some(w => w.length > 3 && text.includes(w))).length }))
       .filter(o => o.s > 0).sort((a, b) => b.s - a.s).slice(0, 3).map(o => o.x);
     return { verdict: 'nomatch', suggestions: scored };
   }
 
-  const r = { verdict: 'ok', drink: d, qty: 1, double: false, sweet: 'Regular', garnish: d.garnish[0], ice: 'Regular', spirit: d.def, notes: [], spiritIssue: null };
+  const r = { verdict: 'ok', drink: d, said, qty: 1, double: false, sweet: 'Regular', garnish: d.garnish[0], ice: 'Regular', spirit: d.def, notes: [], spiritIssue: null };
 
   const num = text.match(/\b(\d+)\b|\b(one|two|three|four|five)\b|x(\d)/);
   if (num) r.qty = Number(num[1] || num[3]) || NUM_WORDS[num[2]] || 1;
@@ -1370,13 +1396,16 @@ function parseOrder(raw) {
   }
 
   // Everything left over becomes a note for the bartender, checked against what the bar can do
-  const nameRe = new RegExp(d.name.toLowerCase() + 's?', 'g');
-  text.split(/,|;|\band\b|\bplus\b|\bwith\b/).forEach(seg => {
-    let rest = seg.replace(nameRe, '');
+  const nameRe = new RegExp(said.replace(/[.*+?^${}()|[\]\\&]/g, '\\$&') + 's?', 'g');
+  text.replace(nameRe, ' ').split(/,|;|\band\b|\bplus\b|\bwith\b/).forEach(seg => {
+    let rest = seg;
     UNDERSTOOD.forEach(re => { rest = rest.replace(new RegExp(re.source, 'g'), ''); });
     if (rest.replace(/[^a-z]/g, '').length < 3) return;
-    r.notes.push(classifyNote(seg.trim().replace(nameRe, '').trim()));
+    r.notes.push(classifyNote(seg.trim()));
   });
+
+  // Off the menu: check the recipe against what's behind the bar tonight
+  if (d.offMenu) r.stock = d.ingredients.map(i => ({ item: i, have: BAR_STOCK.includes(i.toLowerCase()) }));
 
   return withVerdict(r);
 }
@@ -1387,6 +1416,7 @@ function classifyNote(text) {
   return cant ? { text, status: 'no', why: cant.why } : CAN_DO.test(t) ? { text, status: 'ok' } : { text, status: 'check' };
 }
 function withVerdict(r) {
+  if (r.stock && r.stock.some(s => !s.have)) { r.verdict = 'nostock'; return r; }
   r.verdict = r.spiritIssue ? 'choose' : r.notes.some(n => n.status === 'no') ? 'partial' : r.notes.some(n => n.status === 'check') ? 'check' : 'ok';
   return r;
 }
@@ -1461,7 +1491,7 @@ function orderInput() {
   if (oi.phase === 'input' || oi.phase === 'thinking') return `
     <div class="oi">
       <strong>Tell the bartender in your own words</strong>
-      <textarea id="oiText" placeholder="e.g. Margarita, light ice, extra lime"
+      <textarea id="oiText" placeholder="e.g. Gin and tonic, extra lime"
         oninput="oi.text=this.value" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();oiSubmit()}"
         ${oi.phase === 'thinking' ? 'disabled' : ''}>${oi.text}</textarea>
       ${oi.phase === 'thinking'
@@ -1481,7 +1511,8 @@ function orderInput() {
 
   const unit = r.drink.price + (r.double && r.spirit !== 'Zero-proof' ? DOUBLE_PRICE : 0);
   const VERDICT = {
-    ok: '<span class="ok-check" aria-hidden="true">✓</span>We can make this.',
+    ok: r.drink.offMenu ? '<span class="ok-check" aria-hidden="true">✓</span>Not on the menu, but we have everything for it.' : '<span class="ok-check" aria-hidden="true">✓</span>We can make this.',
+    nostock: `Not tonight. We’re out of ${r.stock ? r.stock.filter(s => !s.have).map(s => s.item).join(' and ') : ''}.`,
     check: '<span class="ok-check" aria-hidden="true">✓</span>We can make this. The bartender will confirm the note when they start it.',
     partial: `Almost. We can make the drink, but not ${r.notes.filter(n => n.status === 'no').map(n => `“${n.text}” (${n.why})`).join(', ')}.`,
     choose: `One thing to sort out: ${r.spiritIssue && r.spiritIssue.msg}`,
@@ -1493,7 +1524,8 @@ function orderInput() {
         <button onclick="oiToggleEdit()" aria-label="${oi.editing ? 'Done editing' : 'Edit order'}">${oi.editing ? 'Done' : '✎'}</button>
       </div>
       <dl>
-        <dt>Drink</dt><dd>${r.drink.name}</dd>
+        <dt>Drink</dt><dd>${r.drink.name}${r.drink.offMenu ? ' <span class="oi-off">Off menu</span>' : ''}</dd>
+        ${r.stock ? `<dt>Behind the bar</dt><dd class="oi-stock">${r.stock.map(s => `<span class="${s.have ? 'have' : 'out'}"><span aria-hidden="true">${s.have ? '✓' : '✕'}</span> ${s.item}</span>`).join('')}</dd>` : ''}
         ${oiField('spirit', 'Spirit', r.spiritIssue ? '?' : r.spirit,
           oiOptions('spirit', r.drink.spirits, r.spirit))}
         ${r.spirit === 'Zero-proof' || r.spiritIssue ? '' : oiField('double', 'Double', r.double ? 'Yes' : 'No',
@@ -1518,7 +1550,7 @@ function orderInput() {
           ${r.spiritIssue.alt ? `<button onclick="oiBrowse('${r.spiritIssue.alt}')">See ${r.spiritIssue.alt === 'zero' ? 'Zero-proof' : 'Spirited'} drinks</button>` : ''}
         </div>` : ''}
       <div class="oi-perf" aria-hidden="true"></div>
-      <button class="full" onclick="oiAdd()" ${r.spiritIssue ? 'disabled' : ''}>
+      <button class="full" onclick="oiAdd()" ${r.spiritIssue || r.verdict === 'nostock' ? 'disabled' : ''}>
         ${r.verdict === 'partial' ? 'Add without that' : 'Add to order'} · ${money(unit * r.qty)}
       </button>
       <div class="row"><button onclick="oiEdit()">Retype</button><button onclick="oiClose()">Cancel</button></div>
@@ -1554,7 +1586,7 @@ function quizRestart() { state.quiz = newQuiz(); render(); }
 // Only drinks that can be made the way they asked; then rank by flavor (2 pts) and feel (1 pt)
 function quizPicks(a) {
   return DRINKS
-    .filter(d => a.spirit === 'any' || (a.spirit === 'spirit' ? canSpirit(d) : canZero(d)))
+    .filter(d => onMenu(d) && (a.spirit === 'any' || (a.spirit === 'spirit' ? canSpirit(d) : canZero(d))))
     .map(d => ({ d, score: (d.cat === a.flavor ? 2 : 0) + (a.body === 'any' || d.body === a.body ? 1 : 0) }))
     .sort((x, y) => y.score - x.score)
     .slice(0, 3).map(x => x.d);
@@ -2108,6 +2140,7 @@ function render() {
   // Top bar: Back + title on inner screens. The menu has none: its "Menu" heading sticks instead,
   // and the logo scrolls away with the content.
   $('#topbar').hidden = s.name === 'menu';
+  $('#menuhead').hidden = s.name !== 'menu';   // the Menu title sits above the scrolling list, so the scrollbar starts under it
   $('#topbar').innerHTML = s.name === 'menu' ? '' : `
     <button onclick="back()">‹ Back</button>
     <span class="title ${s.name === 'tab' ? 'menu-title' : ''}">${TITLES[s.name]}</span>
@@ -2323,6 +2356,7 @@ function ckCancel() { ckClose(); state.drawer = true; render(); }
 
 // Prototype control: jump straight to a scenario (for checking text clutter, testing flows)
 const SCENES = [
+  { k: 'checkout', name: 'First send: name and payment', note: 'The One last thing sheet' },
   { k: 'party', name: 'Tab: Party, open', note: 'Your code, scan a friend, Ben covering you' },
   { k: 'menuend', name: 'Menu: the end of the menu', note: 'Bunny, quote, Help me pick and Back to top' },
   { k: 'bars',    name: 'Menu: all three bottom bars', note: 'Cart bar, order tracker and Tab bar together' },
@@ -2337,7 +2371,7 @@ const SCENES = [
   { k: 'quiz',    name: '"Not sure what you want?" quiz', note: 'Question 1 of 3' },
   { k: 'quiz3',   name: 'Quiz, two answered', note: 'Question 3 open' },
   { k: 'quizdone', name: 'Quiz results', note: 'All three answered, 3 picks' },
-  { k: 'typed',   name: 'Typed order', note: '"2 margaritas, double, no salt" read back' },
+  { k: 'typed',   name: 'Typed order', note: '"Gin and tonic, extra lime": off menu, checked by the bar' },
 ];
 // Scenarios still open from the address bar, e.g. index.html#scene=party
 function jumpTo(k) { location.hash = 'scene=' + k; location.reload(); }
@@ -2391,10 +2425,11 @@ function runScene(k) {
   if (k === 'tab')     { pickedUp1(); add('h6'); send().status = 'making'; navRoot('tab'); }
   if (k === 'reorder') { pickedUp1(); navRoot('menu'); sameAgain(); }
   if (k === 'quiz')    { go('quiz'); }
+  if (k === 'checkout') { add('c1'); add('h6'); render(); CK.name = 'Sophie'; ckOpen(); }
   if (k === 'party')   { pickedUp1(); state.partyOpen = true; navRoot('tab'); simCoveredBy('Ben'); requestAnimationFrame(() => $('.fake-qr').closest('details').scrollIntoView({ block: 'start' })); }
   if (k === 'menuend') { navRoot('menu'); requestAnimationFrame(() => $('.wander').scrollIntoView({ block: 'center' })); }
   if (k === 'quizdone') { go('quiz'); quizAnswer('spirit', 'spirit'); quizAnswer('flavor', 'Citrusy'); quizAnswer('body', 'light'); $('#content').scrollTop = 0; }
-  if (k === 'typed')   { oi.text = '2 margaritas, double, no salt'; oi.phase = 'input'; oiSubmit(); }
+  if (k === 'typed')   { oi.text = 'Gin and tonic, extra lime'; oi.phase = 'input'; oiSubmit(); }
   if (k === 'addedcard') { add('c1'); render(); go('detail', { id: 'c2' }); addToCart('c2'); clearTimeout(addNote.t); }
   if (k === 'added')   { add('c1'); render(); go('detail', { id: 'c2' }); }
   if (k === 'quiz3')   { go('quiz'); quizAnswer('spirit', 'any'); quizAnswer('flavor', 'Sweet'); }
