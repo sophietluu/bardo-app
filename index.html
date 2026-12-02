@@ -273,8 +273,7 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
   .phone input, .phone textarea { font-size: 16px; }   /* 16px or more: iOS doesn't zoom in on tap */
 }
 
-/* Typed order, off the menu: a small tag and the bar's ingredient check */
-.oi-off { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; vertical-align: 2px; background: rgba(0, 0, 0, .22); color: var(--text-muted); }
+/* Typed order, off the menu: the bar's ingredient check */
 .oi-stock { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .oi-stock .have > span { color: #8fd18a; }
 .oi-stock .out { color: var(--text-muted); text-decoration: line-through; }
@@ -1511,7 +1510,7 @@ function orderInput() {
 
   const unit = r.drink.price + (r.double && r.spirit !== 'Zero-proof' ? DOUBLE_PRICE : 0);
   const VERDICT = {
-    ok: r.drink.offMenu ? '<span class="ok-check" aria-hidden="true">✓</span>Not on the menu, but we have everything for it.' : '<span class="ok-check" aria-hidden="true">✓</span>We can make this.',
+    ok: '<span class="ok-check" aria-hidden="true">✓</span>We can make this.',
     nostock: `Not tonight. We’re out of ${r.stock ? r.stock.filter(s => !s.have).map(s => s.item).join(' and ') : ''}.`,
     check: '<span class="ok-check" aria-hidden="true">✓</span>We can make this. The bartender will confirm the note when they start it.',
     partial: `Almost. We can make the drink, but not ${r.notes.filter(n => n.status === 'no').map(n => `“${n.text}” (${n.why})`).join(', ')}.`,
@@ -1524,7 +1523,7 @@ function orderInput() {
         <button onclick="oiToggleEdit()" aria-label="${oi.editing ? 'Done editing' : 'Edit order'}">${oi.editing ? 'Done' : '✎'}</button>
       </div>
       <dl>
-        <dt>Drink</dt><dd>${r.drink.name}${r.drink.offMenu ? ' <span class="oi-off">Off menu</span>' : ''}</dd>
+        <dt>Drink</dt><dd>${r.drink.name}</dd>
         ${r.stock ? `<dt>Behind the bar</dt><dd class="oi-stock">${r.stock.map(s => `<span class="${s.have ? 'have' : 'out'}"><span aria-hidden="true">${s.have ? '✓' : '✕'}</span> ${s.item}</span>`).join('')}</dd>` : ''}
         ${oiField('spirit', 'Spirit', r.spiritIssue ? '?' : r.spirit,
           oiOptions('spirit', r.drink.spirits, r.spirit))}
