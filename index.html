@@ -458,6 +458,23 @@ details summary { color: inherit; }
 .q-sec.is-current { box-shadow: inset 3px 0 0 var(--accent); }
 .q-sec.is-answered .q-num { background: var(--accent); color: var(--on-accent); }
 .q-picks-wait { text-align: center; padding: 18px 0 8px; }
+/* Alcohol indicator on quiz picks (when "Either is fine") */
+.alc-art { position: relative; flex: none; display: block; }
+.alc-tag { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 400; vertical-align: 2px; white-space: nowrap; }
+.alc-tag.is-zero { border: 1px solid var(--text-muted); color: var(--text); }
+.alc-tag.is-spirit { background: var(--accent); color: var(--on-accent); }
+.alc-badge { position: absolute; right: -4px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%; background: var(--bar-bg); display: flex; align-items: center; justify-content: center; }
+.alc-badge img { width: 20px; height: 20px; display: block; }
+.alc-line { font-size: 12px; margin-top: 2px; }
+.alc-line.is-zero { color: var(--text); }
+.alc-line.is-spirit { color: #e4936f; }
+.alc-group { display: flex; flex-direction: column; gap: 8px; }
+.phone .alc-head { font-size: 14px; font-weight: 400; color: var(--text-muted); text-transform: uppercase; letter-spacing: .1em; margin: 4px 0 0; }
+/* Prototype switcher (remove once one is picked) */
+.alc-proto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border: 1px dashed var(--text-muted); border-radius: 10px; font-size: 12px; }
+.alc-proto > span { color: var(--text-muted); margin-right: 2px; }
+.phone[data-palette] .alc-proto button { padding: 5px 9px; font-size: 12px; border-radius: 999px; background: transparent; border: 1px solid var(--line); }
+.phone[data-palette] .alc-proto button[aria-pressed="true"] { background: var(--select); color: var(--on-select); }
 .phone[data-palette] #content .q-again { align-self: center; background: none; border: none; color: var(--text-muted); text-decoration: underline; }
 .q-intro { font-size: 15px; }
 .devpanel .ql[aria-pressed="true"], .devpanel .scene[aria-pressed="true"] { outline: 1.5px solid var(--ink); }
@@ -1735,6 +1752,29 @@ function quizOptions(q, z) {
       <span class="q-ico"><img src="${QUIZ_ICON_FILES[q.key][v].replace(/\.svg$/, '.png')}" alt=""></span><span class="q-label">${l}</span></button>`).join('')}
   </div>`;
 }
+// When someone picks "Either is fine", each pick says whether it has alcohol. Prototype: four ways to show it.
+//  A  A tag by the name: "Zero-proof" or "Spirited"
+//  B  A small glass badge on the drink picture (the quiz's Spirited / Zero-proof icons)
+//  C  A plain line under the ingredients: "No alcohol" / "Has alcohol · Tequila"
+//  D  The picks split under two small headings: No alcohol / With alcohol
+const ALC_STYLES = [['A', 'Tag'], ['B', 'Badge'], ['C', 'Line'], ['D', 'Groups']];
+function alcInfo(d, a) {
+  const spirit = pickSpirit(d, a), zero = spirit === 'Zero-proof';
+  const other = d.spirits.find(x => x !== 'Zero-proof');
+  return { zero, spirit, other, optional: d.spirits.length > 1 };
+}
+function alcTag(info) {
+  return `<span class="alc-tag ${info.zero ? 'is-zero' : 'is-spirit'}">${info.zero ? 'Zero-proof' : 'Spirited'}</span>`;
+}
+function alcLine(info) {
+  return `<span class="alc-line ${info.zero ? 'is-zero' : 'is-spirit'}">${info.zero
+    ? `No alcohol${info.optional ? ` · can add ${info.other.toLowerCase()}` : ''}`
+    : `Has alcohol · ${info.spirit}`}</span>`;
+}
+function alcBadge(info) {
+  const f = info.zero ? 'zero-proof' : 'spirited';
+  return `<span class="alc-badge" title="${info.zero ? 'Zero-proof' : 'Spirited'}"><img src="assets/icons/quiz/${f}.png" alt="${info.zero ? 'Zero-proof' : 'Spirited'}"></span>`;
+}
 function quizResults(a) {
   // "Finding you something spirited, sour and rich." (answers in plain words; "either" / "surprise me" are left out)
   const words = [a.spirit === 'any' ? null : (a.spirit === 'zero' ? 'zero-proof' : 'spirited'), (a.flavor === 'Citrusy' ? 'sour' : a.flavor).toLowerCase(),
@@ -1745,19 +1785,11 @@ function quizResults(a) {
       <h2>Your 3 picks</h2>
       <span class="muted">Finding you something ${why}.</span>
     </div>
-    <div class="list">
-      ${quizPicks(a).map(d => `
-        <div class="item">
-          <button class="item-main" onclick="go('detail',{id:'${d.id}', spirit:'${pickSpirit(d, a)}'})">
-            ${drinkArt(d.id, 'item-photo')}
-            <div class="item-text">
-              <div class="item-title"><strong>${d.name}</strong><span>$${d.price}</span></div>
-              <span class="muted">${d.notes.join(' · ')}</span>
-            </div>
-          </button>
-          <button class="item-add" onclick="go('detail',{id:'${d.id}', spirit:'${pickSpirit(d, a)}'})" aria-label="Customize and add ${d.name}">+</button>
-        </div>`).join('')}
-    </div>
+    ${a.spirit === 'any' ? `
+    <div class="alc-proto" role="group" aria-label="Alcohol indicator (prototype)">
+      <span>Indicator</span>${ALC_STYLES.map(([k, l]) => `<button aria-pressed="${(state.alcStyle || 'A') === k}" onclick="state.alcStyle='${k}'; render()">${k} · ${l}</button>`).join('')}
+    </div>` : ''}
+    ${quizPickList(a)}
     <button class="q-again" onclick="quizRestart()">Start over</button>`;
 }
 function quizScreen() {
@@ -1770,6 +1802,31 @@ function quizScreen() {
         ${quizOptions(q, z)}
       </section>`).join('')}
     ${done ? quizResults(z.answers) : `<div class="q-picks-wait muted">Your 3 picks show up here.</div>`}`;
+}
+
+function quizPickRow(d, a) {
+  const show = a.spirit === 'any', st = state.alcStyle || 'A', info = alcInfo(d, a);
+  return `
+        <div class="item">
+          <button class="item-main" onclick="go('detail',{id:'${d.id}', spirit:'${pickSpirit(d, a)}'})">
+            <span class="alc-art">${drinkArt(d.id, 'item-photo')}${show && st === 'B' ? alcBadge(info) : ''}</span>
+            <div class="item-text">
+              <div class="item-title"><strong>${d.name}${show && st === 'A' ? alcTag(info) : ''}</strong><span>$${d.price}</span></div>
+              <span class="muted">${d.notes.join(' · ')}</span>
+              ${show && st === 'C' ? alcLine(info) : ''}
+            </div>
+          </button>
+          <button class="item-add" onclick="go('detail',{id:'${d.id}', spirit:'${pickSpirit(d, a)}'})" aria-label="Customize and add ${d.name}">+</button>
+        </div>`;
+}
+function quizPickList(a) {
+  const picks = quizPicks(a);
+  if (a.spirit === 'any' && (state.alcStyle || 'A') === 'D') {
+    const zero = picks.filter(d => alcInfo(d, a).zero), spirit = picks.filter(d => !alcInfo(d, a).zero);
+    const group = (title, list) => list.length ? `<div class="alc-group"><h3 class="alc-head">${title}</h3><div class="list">${list.map(d => quizPickRow(d, a)).join('')}</div></div>` : '';
+    return group('No alcohol', zero) + group('With alcohol', spirit);
+  }
+  return `<div class="list">${picks.map(d => quizPickRow(d, a)).join('')}</div>`;
 }
 
 // 2. DRINK DETAIL -----------------------------------------------
