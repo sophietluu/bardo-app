@@ -550,9 +550,12 @@ details summary { color: inherit; }
 .phone .msearch input::-webkit-search-cancel-button { display: none; }
 .msearch:focus-within { outline: 2px solid var(--text-muted); outline-offset: 0; }
 .mtitle-row { display: flex; align-items: center; justify-content: space-between; }
+.mtitle-end { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.phone .top-bunny, .phone[data-palette] .top-bunny { width: 58px; height: 52px; padding: 0; background: none; border: none; box-shadow: none; min-height: 0; cursor: pointer; }
+.phone .top-bunny img { width: 100%; height: 100%; display: block; }
 .phone[data-palette] .msearch-icon { flex: none; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--surface); color: var(--text); border: none; border-radius: var(--radius); }
 .phone[data-palette] .msearch-icon.dark { background: rgba(0, 0, 0, .22); border-radius: 999px; }
-.mtitle-row .msearch-icon { margin-top: 8px; }
+
 .frow { display: flex; align-items: center; gap: 8px; }
 .frow .filters { flex: 1; min-width: 0; }
 .phone[data-palette] .msearch-cancel { flex: none; background: transparent; border: none; color: var(--text); font-size: 14px; padding: 8px; }
@@ -1341,6 +1344,19 @@ function searchField(cancel) {
       <span class="msearch-glass" ${state.search && !cancel ? 'hidden' : ''}>${SEARCH_ICON}</span>
     </div>`;
 }
+let topBunny = null;   // the spin's image address while it plays; null once it's done
+function topBunnySrc() {
+  if (topBunny === undefined) return 'assets/icons/brand/bunny-still.svg';
+  if (!topBunny) {
+    topBunny = `assets/icons/brand/bunny-spin-once.svg?t=${Date.now()}`;
+    setTimeout(() => { topBunny = undefined; }, 1900);   // the turn takes 1.8s
+  }
+  return topBunny;
+}
+function topBunnySpin(btn) {
+  topBunny = null;
+  btn.querySelector('img').src = topBunnySrc();
+}
 function searchOpen() { state.searchOpen = true; render(); setTimeout(() => { const i = $('#menuSearch'); if (i) i.focus(); }, 0); }
 function searchClose() { state.searchOpen = false; state.search = ''; render(); }
 const filterSwitch = () => `
@@ -1354,10 +1370,11 @@ function menuScreen() {
   const L = state.searchStyle || 'A';
   const open = state.searchOpen || !!state.search;
   const tell = L === 'D' || L === 'E' ? tellLink() : orderInput();
-  const title = L === 'B'
-    ? `<div class="mtitle-row"><h1 class="menu-title">Menu</h1>
-         ${open ? '' : `<button class="msearch-icon" onclick="searchOpen()" aria-label="Search the menu">${SEARCH_ICON}</button>`}</div>`
-    : `<h1 class="menu-title">Menu</h1>`;
+  const title = `<div class="mtitle-row"><h1 class="menu-title">Menu</h1>
+       <div class="mtitle-end">
+         ${L === 'B' && !open ? `<button class="msearch-icon" onclick="searchOpen()" aria-label="Search the menu">${SEARCH_ICON}</button>` : ''}
+         <button class="top-bunny" aria-label="Spin" onclick="topBunnySpin(this)"><img src="${topBunnySrc()}" alt=""></button>
+       </div></div>`;
   const venue = `<div class="venue"><span>Welcome to <strong>Bitter Bar</strong></span></div>`;
 
   let top, filters;
