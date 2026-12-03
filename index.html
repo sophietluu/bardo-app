@@ -2096,7 +2096,7 @@ const rrQtyPill = (it, i) => `<span class="q-pill" onclick="event.stopPropagatio
 const rrItemChanged = i => Object.values(state.rr.adj[i]).some(v => v !== SAME);
 // What changed, in words: "Less sweet · No ice"
 const rrChangeWords = i => ADJUST.filter(q => state.rr.adj[i][q.key] !== SAME).map(q => ADJ_COLS[q.key][state.rr.adj[i][q.key]]).join(' · ');
-// "Changed" marker on the overview rows. Prototype: five ways to show it (switch on the overview page).
+// "Changed" marker on the overview rows. Chosen: E, the rust bar. (A–D kept for reference; set state.rrTag to see them.)
 //  A  Pill: a small rust "Changed" pill under the drink
 //  B  Dot: a rust dot after the drink's name
 //  C  Words: what changed, in rust, instead of a tag ("Less sweet · No ice")
@@ -2124,9 +2124,6 @@ function reorderOverview(rr, finals) {
     <div class="stack">
       <h2>Any changes?</h2>
       <span class="muted">Tap a drink to change it, or send them all as they were.</span>
-    </div>
-    <div class="alc-proto" role="group" aria-label="Changed tag (prototype)">
-      <span>Changed tag</span>${CHANGED_STYLES.map(([k, l]) => `<button aria-pressed="${(state.rrTag || 'E') === k}" onclick="state.rrTag='${k}'; render()">${k} · ${l}</button>`).join('')}
     </div>
     <div class="section rr-list">
       ${rr.items.map((it, i) => `
