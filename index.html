@@ -1731,12 +1731,21 @@ function quizScrollToCurrent() {
 function quizPrev() { if (state.quiz.step > 0) state.quiz.step--; render(); }
 function quizRestart() { state.quiz = newQuiz(); render(); }
 // Only drinks that can be made the way they asked; then rank by flavor (2 pts) and feel (1 pt)
+// "Either is fine": drinks where the spirit is optional come first (on a tie), and at least one pick can be made without alcohol.
+const spiritOptional = d => canZero(d) && canSpirit(d);
 function quizPicks(a) {
-  return DRINKS
-    .filter(d => onMenu(d) && (a.spirit === 'any' || (a.spirit === 'spirit' ? canSpirit(d) : canZero(d))))
-    .map(d => ({ d, score: (d.cat === a.flavor ? 2 : 0) + (a.body === 'any' || d.body === a.body ? 1 : 0) }))
+  const any = a.spirit === 'any';
+  const ranked = DRINKS
+    .filter(d => onMenu(d) && (any || (a.spirit === 'spirit' ? canSpirit(d) : canZero(d))))
+    .map(d => ({ d, score: (d.cat === a.flavor ? 2 : 0) + (a.body === 'any' || d.body === a.body ? 1 : 0) + (any && spiritOptional(d) ? 0.5 : 0) }))
     .sort((x, y) => y.score - x.score)
-    .slice(0, 3).map(x => x.d);
+    .map(x => x.d);
+  const picks = ranked.slice(0, 3);
+  if (any && !picks.some(canZero)) {
+    const zero = ranked.find(canZero);
+    if (zero) picks[2] = zero;
+  }
+  return picks;
 }
 function pickSpirit(d, a) {
   if (a.spirit === 'zero') return 'Zero-proof';
@@ -1784,7 +1793,8 @@ function quizOptions(q, z, size = 'compact') {
       ${pics ? `<span class="q-ico">${quizIcon(q.key, v)}</span>` : ''}<span class="q-label">${l}</span></button>`).join('')}
   </div>`;
 }
-// When someone picks "Either is fine", each pick says whether it has alcohol. Prototype: four ways to show it.
+// When someone picks "Either is fine", each pick says whether it has alcohol. Chosen: C, a line under the ingredients.
+// (A, B and D are kept for reference; set state.alcStyle to see them.)
 //  A  A tag by the name: "Zero-proof" or "Spirited"
 //  B  A small glass badge on the drink picture (the quiz's Spirited / Zero-proof icons)
 //  C  A plain line under the ingredients: "No alcohol" / "Has alcohol · Tequila"
@@ -1817,10 +1827,6 @@ function quizResults(a) {
       <h2>Your 3 picks</h2>
       <span class="muted">Finding you something ${why}.</span>
     </div>
-    ${a.spirit === 'any' ? `
-    <div class="alc-proto" role="group" aria-label="Alcohol indicator (prototype)">
-      <span>Indicator</span>${ALC_STYLES.map(([k, l]) => `<button aria-pressed="${(state.alcStyle || 'A') === k}" onclick="state.alcStyle='${k}'; render()">${k} · ${l}</button>`).join('')}
-    </div>` : ''}
     ${quizPickList(a)}
     <button class="q-again" onclick="quizRestart()">Start over</button>`;
 }
@@ -1886,6 +1892,31 @@ function quizScreen() {
         ${quizOptions(q, z, 'compact')}
       </section>`).join('')}
     ${done ? quizResults(z.answers) : `<div class="q-picks-wait muted">Your 3 picks show up here.</div>`}`;
+}
+
+function quizPickRow(d, a) {
+  const show = a.spirit === 'any', st = state.alcStyle || 'C', info = alcInfo(d, a);
+  return `
+        <div class="item">
+          <button class="item-main" onclick="go('detail',{id:'${d.id}', spirit:'${pickSpirit(d, a)}'})">
+            <span class="alc-art">${drinkArt(d.id, 'item-photo')}${show && st === 'B' ? alcBadge(info) : ''}</span>
+            <div class="item-text">
+              <div class="item-title"><strong>${d.name}${show && st === 'A' ? alcTag(info) : ''}</strong><span>$${d.price}</span></div>
+              <span class="muted">${d.notes.join(' · ')}</span>
+              ${show && st === 'C' ? alcLine(info) : ''}
+            </div>
+          </button>
+          <button class="item-add" onclick="go('detail',{id:'${d.id}', spirit:'${pickSpirit(d, a)}'})" aria-label="Customize and add ${d.name}">+</button>
+        </div>`;
+}
+function quizPickList(a) {
+  const picks = quizPicks(a);
+  if (a.spirit === 'any' && (state.alcStyle || 'C') === 'D') {
+    const zero = picks.filter(d => alcInfo(d, a).zero), spirit = picks.filter(d => !alcInfo(d, a).zero);
+    const group = (title, list) => list.length ? `<div class="alc-group"><h3 class="alc-head">${title}</h3><div class="list">${list.map(d => quizPickRow(d, a)).join('')}</div></div>` : '';
+    return group('No alcohol', zero) + group('With alcohol', spirit);
+  }
+  return `<div class="list">${picks.map(d => quizPickRow(d, a)).join('')}</div>`;
 }
 
 // 2. DRINK DETAIL -----------------------------------------------
