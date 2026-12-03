@@ -551,7 +551,7 @@ details summary { color: inherit; }
 .msearch:focus-within { outline: 2px solid var(--text-muted); outline-offset: 0; }
 .mtitle-row { display: flex; align-items: center; justify-content: space-between; }
 .mtitle-end { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-.phone .top-bunny, .phone[data-palette] .top-bunny { width: var(--top-bunny-size, 58px); height: calc(var(--top-bunny-size, 58px) * .9); padding: 0; background: none; border: none; box-shadow: none; min-height: 0; cursor: pointer; }
+.phone .top-bunny, .phone[data-palette] .top-bunny { width: var(--top-bunny-size, 85px); height: calc(var(--top-bunny-size, 85px) * .9); padding: 0; background: none; border: none; box-shadow: none; min-height: 0; cursor: pointer; }
 .phone .top-bunny img { width: 100%; height: 100%; display: block; }
 .phone[data-palette] .msearch-icon { flex: none; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--surface); color: var(--text); border: none; border-radius: var(--radius); }
 .phone[data-palette] .msearch-icon.dark { background: rgba(0, 0, 0, .22); border-radius: 999px; }
@@ -1353,9 +1353,13 @@ function topBunnySrc() {
   }
   return topBunny;
 }
+// Tap: he spins, and when the turn is done the quiz (Help me pick) opens
 function topBunnySpin(btn) {
+  if (topBunnySpin.busy) return;
+  topBunnySpin.busy = true;
   topBunny = null;
   btn.querySelector('img').src = topBunnySrc();
+  setTimeout(() => { topBunnySpin.busy = false; if (current().name === 'menu') go('quiz'); }, 1800);
 }
 function searchOpen() { state.searchOpen = true; render(); setTimeout(() => { const i = $('#menuSearch'); if (i) i.focus(); }, 0); }
 function searchClose() { state.searchOpen = false; state.search = ''; render(); }
@@ -1373,7 +1377,7 @@ function menuScreen() {
   const title = `<div class="mtitle-row"><h1 class="menu-title">Menu</h1>
        <div class="mtitle-end">
          ${L === 'B' && !open ? `<button class="msearch-icon" onclick="searchOpen()" aria-label="Search the menu">${SEARCH_ICON}</button>` : ''}
-         <button class="top-bunny" aria-label="Spin" onclick="topBunnySpin(this)"><img src="${topBunnySrc()}" alt=""></button>
+         <button class="top-bunny" aria-label="Help me pick a drink" onclick="topBunnySpin(this)"><img src="${topBunnySrc()}" alt=""></button>
        </div></div>`;
   const venue = `<div class="venue"><span>Welcome to <strong>Bitter Bar</strong></span></div>`;
 
@@ -2604,7 +2608,7 @@ const CP_SIZES = [
   { key: '--menu-title-size',  name: 'Menu title',    def: 60, min: 40, max: 84 },
   { key: '--drink-name-size',  name: 'Drink names',   def: 16, min: 13, max: 22 },
   { key: '--drink-notes-size', name: 'Drink details', def: 12, min: 9,  max: 16 },
-  { key: '--top-bunny-size',   name: 'Bunny by the title', def: 58, min: 30, max: 110 },
+  { key: '--top-bunny-size',   name: 'Bunny by the title', def: 85, min: 30, max: 110 },
 ];
 const cpSize = z => cp.sizes[z.key] ?? z.def;
 const SEARCH_LAYOUTS = [['A', 'Stacked'], ['B', 'Icon by the title'], ['C', 'In the filter row'], ['D', 'One box'], ['E', 'One box, filters first']];
