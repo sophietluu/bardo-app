@@ -1326,6 +1326,7 @@ const TITLES = {
 //  B  Icon by the title: a search button next to "Menu" opens the field
 //  C  In the filter row: a search button at the start of the filter row swaps the filters for the field
 //  D  One box: search is the main box; "Tell the bartender" becomes a text link under it
+//  E  Same as D, but the filters come first: filters, search, then the link
 const SEARCH_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`;
 function searchField(cancel) {
   return `
@@ -1350,7 +1351,7 @@ function menuScreen() {
   const last = lastPickedUp();
   const L = state.searchStyle || 'A';
   const open = state.searchOpen || !!state.search;
-  const tell = L === 'D' ? tellLink() : orderInput();
+  const tell = L === 'D' || L === 'E' ? tellLink() : orderInput();
   const title = L === 'B'
     ? `<div class="mtitle-row"><h1 class="menu-title">Menu</h1>
          ${open ? '' : `<button class="msearch-icon" onclick="searchOpen()" aria-label="Search the menu">${SEARCH_ICON}</button>`}</div>`
@@ -1366,6 +1367,7 @@ function menuScreen() {
       : `<div class="frow"><button class="msearch-icon dark" onclick="searchOpen()" aria-label="Search the menu">${SEARCH_ICON}</button>${filterSwitch()}</div>`;
   }
   if (L === 'D') { top = (last ? reorderCard(last) : '') + searchField(false) + (last ? '' : tell); filters = filterSwitch(); }
+  if (L === 'E') { top = last ? reorderCard(last) : ''; filters = filterSwitch() + searchField(false) + (last ? '' : tell); }
 
   return `
     ${title}
@@ -2584,7 +2586,7 @@ const CP_SIZES = [
   { key: '--drink-notes-size', name: 'Drink details', def: 12, min: 9,  max: 16 },
 ];
 const cpSize = z => cp.sizes[z.key] ?? z.def;
-const SEARCH_LAYOUTS = [['A', 'Stacked'], ['B', 'Icon by the title'], ['C', 'In the filter row'], ['D', 'One box']];
+const SEARCH_LAYOUTS = [['A', 'Stacked'], ['B', 'Icon by the title'], ['C', 'In the filter row'], ['D', 'One box'], ['E', 'One box, filters first']];
 function cpLayout(k) {
   cp.searchStyle = k; state.searchStyle = k; state.searchOpen = false; state.search = '';
   document.querySelectorAll('.cp-choices button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === k)));
