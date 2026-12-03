@@ -458,6 +458,10 @@ details summary { color: inherit; }
 .q-sec.is-current { box-shadow: inset 3px 0 0 var(--accent); }
 .q-sec.is-answered .q-num { background: var(--accent); color: var(--on-accent); }
 .q-picks-wait { text-align: center; padding: 18px 0 8px; }
+/* Tab rows: drink picture on the left */
+.tab-row { align-items: center; gap: 12px; }
+.tab-art { flex: none; width: 48px; height: 48px; display: block; object-fit: contain; }
+.reorder-spacer { flex: none; width: 36px; }   /* keeps prices lined up on rows that can't be reordered yet */
 /* Alcohol indicator on quiz picks (when "Either is fine") */
 .alc-art { position: relative; flex: none; display: block; }
 .alc-tag { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 400; vertical-align: 2px; white-space: nowrap; }
@@ -1237,12 +1241,12 @@ function setCustomTip(v) {
 function itemRows(tab) {
   const rows = [];
   const past = tab.coveredPast;
-  if (past) past.items.forEach(i => rows.push({ key: i.key, id: i.id, spirit: i.spirit, qty: i.qty, amount: i.qty * i.unit, coveredBy: past.name }));
+  if (past) past.items.forEach(i => rows.push({ key: i.key, id: i.id, spirit: i.spirit, opt: i, qty: i.qty, amount: i.qty * i.unit, coveredBy: past.name }));
   tab.myItems.forEach(i => {
     const treats = tab.treats.filter(t => t.key === i.key);
     const mine = i.qty - treats.length;
-    if (mine > 0) rows.push({ key: i.key, id: i.id, spirit: i.spirit, qty: mine, amount: mine * i.unit });
-    treats.forEach(t => rows.push({ key: i.key, id: i.id, spirit: i.spirit, qty: 1, amount: i.unit, coveredBy: t.from }));
+    if (mine > 0) rows.push({ key: i.key, id: i.id, spirit: i.spirit, opt: i, qty: mine, amount: mine * i.unit });
+    treats.forEach(t => rows.push({ key: i.key, id: i.id, spirit: i.spirit, opt: i, qty: 1, amount: i.unit, coveredBy: t.from }));
   });
   return rows;
 }
@@ -1266,7 +1270,7 @@ function drinkLine(id, qty, amount, extra = '', showIngredients = true, spirit =
       ${showIngredients ? `<span class="muted">${parts.join(', ')}</span>` : ''}
       ${extra}
     </div>
-    <span class="amt">${money(amount)}</span>`;
+    <span class="amt">${priceTag(amount)}</span>`;
 }
 // Reorder: a rust square with an icon (options; pick one in the prototype controls)
 const svgIcon = body => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -1291,9 +1295,10 @@ function itemsHtml(rows, actions = false) {
   if (!rows.length) return '<span class="muted">Nothing yet.</span>';
   return rows.map(r => `
     <div class="stack" style="gap:4px">
-      <div class="row ${r.coveredBy ? 'covered' : ''}" style="align-items:flex-start">
+      <div class="row tab-row ${r.coveredBy ? 'covered' : ''}">
+        ${drinkArt(r.id, 'tab-art', r.opt)}
         ${drinkLine(r.id, r.qty, r.amount, r.coveredBy ? `<span class="muted">Covered by ${r.coveredBy}</span>` : '', true, r.spirit)}
-        ${actions && pickedUpKey(r.key) ? reorderBtn(`sameAgainItem('${r.key}')`, drink(r.id).name) : ''}
+        ${actions ? (pickedUpKey(r.key) ? reorderBtn(`sameAgainItem('${r.key}')`, drink(r.id).name) : '<span class="reorder-spacer" aria-hidden="true"></span>') : ''}
       </div>
     </div>`).join('');
 }
@@ -2255,7 +2260,7 @@ function tabScreen() {
 
     <div class="section">
       <strong>Your items</strong>
-      ${itemsHtml(itemRows(state.tab))}
+      ${itemsHtml(itemRows(state.tab), true)}
     </div>
 
     ${friends.length ? `
