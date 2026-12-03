@@ -2102,11 +2102,12 @@ const rrChangeWords = i => ADJUST.filter(q => state.rr.adj[i][q.key] !== SAME).m
 //  C  Words: what changed, in rust, instead of a tag ("Less sweet · No ice")
 //  D  Pencil: a small ✎ Edited label, quieter, outlined
 //  E  Bar: a rust bar down the left edge of the row
-const CHANGED_STYLES = [['A', 'Pill'], ['B', 'Dot'], ['C', 'Words'], ['D', 'Pencil'], ['E', 'Bar']];
+//  F  Bar + dot: both (the current pick)
+const CHANGED_STYLES = [['A', 'Pill'], ['B', 'Dot'], ['C', 'Words'], ['D', 'Pencil'], ['E', 'Bar'], ['F', 'Bar + dot']];
 function changedMark(i, where) {
-  const st = state.rrTag || 'A';
+  const st = state.rrTag || 'F';
   if (!rrItemChanged(i) || !state.rr.items[i].qty) return '';
-  if (where === 'name') return st === 'B' ? '<span class="rr-dot" aria-label="Changed"></span>' : '';
+  if (where === 'name') return st === 'B' || st === 'F' ? '<span class="rr-dot" aria-label="Changed"></span>' : '';
   if (st === 'A') return '<span class="rr-changed">Changed</span>';
   if (st === 'C') return `<span class="rr-words">${rrChangeWords(i)}</span>`;
   if (st === 'D') return '<span class="rr-edited"><span aria-hidden="true">✎</span> Edited</span>';
@@ -2126,16 +2127,16 @@ function reorderOverview(rr, finals) {
       <span class="muted">Tap a drink to change it, or send them all as they were.</span>
     </div>
     <div class="alc-proto" role="group" aria-label="Changed tag (prototype)">
-      <span>Changed tag</span>${CHANGED_STYLES.map(([k, l]) => `<button aria-pressed="${(state.rrTag || 'A') === k}" onclick="state.rrTag='${k}'; render()">${k} · ${l}</button>`).join('')}
+      <span>Changed tag</span>${CHANGED_STYLES.map(([k, l]) => `<button aria-pressed="${(state.rrTag || 'F') === k}" onclick="state.rrTag='${k}'; render()">${k} · ${l}</button>`).join('')}
     </div>
     <div class="section rr-list">
       ${rr.items.map((it, i) => `
-        <div class="rr-row ${it.qty === 0 ? 'is-skipped' : ''} ${(state.rrTag || 'A') === 'E' && rrItemChanged(i) && it.qty ? 'has-bar' : ''}" role="button" tabindex="0" onclick="go('reorderItem',{i:${i}})"
+        <div class="rr-row ${it.qty === 0 ? 'is-skipped' : ''} ${['E', 'F'].includes(state.rrTag || 'F') && rrItemChanged(i) && it.qty ? 'has-bar' : ''}" role="button" tabindex="0" onclick="go('reorderItem',{i:${i}})"
              onkeydown="if(event.key==='Enter'){go('reorderItem',{i:${i}})}" aria-label="Change ${drink(it.id).name}">
           ${drinkArt(it.id, 'tab-art', finals[i])}
           <div class="stack" style="gap:2px;flex:1;min-width:0">
             <strong>${drink(it.id).name}${changedMark(i, 'name')}</strong>
-            <span class="muted">${it.qty === 0 ? 'Not this time' : mods((state.rrTag || 'A') === 'C' ? it : finals[i])}</span>
+            <span class="muted">${it.qty === 0 ? 'Not this time' : mods((state.rrTag || 'F') === 'C' ? it : finals[i])}</span>
             ${changedMark(i, 'below')}
           </div>
           ${rrQtyPill(it, i)}
