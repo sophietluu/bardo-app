@@ -547,6 +547,15 @@ details summary { color: inherit; }
 .phone .msearch input::placeholder { color: var(--text-muted); }
 .phone .msearch input::-webkit-search-cancel-button { display: none; }
 .msearch:focus-within { outline: 2px solid var(--text-muted); outline-offset: 0; }
+.mtitle-row { display: flex; align-items: center; justify-content: space-between; }
+.phone[data-palette] .msearch-icon { flex: none; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--surface); color: var(--text); border: none; border-radius: var(--radius); }
+.phone[data-palette] .msearch-icon.dark { background: rgba(0, 0, 0, .22); border-radius: 999px; }
+.mtitle-row .msearch-icon { margin-top: 8px; }
+.frow { display: flex; align-items: center; gap: 8px; }
+.frow .filters { flex: 1; min-width: 0; }
+.phone[data-palette] .msearch-cancel { flex: none; background: transparent; border: none; color: var(--text); font-size: 14px; padding: 8px; }
+.phone[data-palette] .oi-link { background: transparent; border: none; padding: 0; margin-top: -6px; text-align: left; color: var(--text-muted); font-size: 14px; }
+.phone[data-palette] .oi-link span { color: var(--accent); }
 .phone[data-palette] .msearch-x { width: 32px; height: 32px; padding: 0; background: transparent; color: var(--text); border: none; font-size: 20px; line-height: 1; }
 .phone[data-palette] .oi textarea, .phone[data-palette] input[type="text"], .phone[data-palette] input[type="number"] { border-color: var(--line); color: var(--text); }
 .phone[data-palette] .oi textarea { border: none; outline: none; background: rgba(0, 0, 0, .18); } /* no outline: a darker well instead */
@@ -670,6 +679,9 @@ details summary { color: inherit; }
 .cpanel input[type=range] { width: 100%; accent-color: #bc431a; margin: 0; }
 .cp-ends { display: flex; justify-content: space-between; font-size: 10px; opacity: .55; margin-top: -2px; }
 .cp-actions { display: flex; gap: 8px; }
+.cp-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cpanel .cp-choices button { border-radius: 10px; text-align: left; padding: 7px 9px; line-height: 1.25; }
+.cpanel .cp-choices button[aria-pressed="true"] { background: #f8eed7; color: #1d1518; border-color: #f8eed7; }
 .cpanel button { font: inherit; font-size: 12px; color: #f8eed7; background: transparent; border: 1px solid rgba(248,238,215,.5); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
 .cpanel .cp-x { border: none; font-size: 18px; padding: 0 4px; line-height: 1; display: none; }
 /* Desktop: pinned in the empty space left of the phone, so it never pushes the phone around */
@@ -682,7 +694,7 @@ details summary { color: inherit; }
   .cpanel { display: none; }
   .cpanel.open { display: flex; position: fixed; z-index: 1000; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 8px; right: 8px; width: auto; max-height: 48dvh; overflow: auto; }
   .cpanel .cp-x { display: block; }
-  .cp-pill { display: block; position: fixed; z-index: 999; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 10px; font: 12px 'Alata', system-ui, sans-serif;
+  .cp-pill { display: block; position: fixed; z-index: 999; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translateX(-50%); font: 12px 'Alata', system-ui, sans-serif;
     color: #f8eed7; background: rgba(29, 21, 24, .85); border: 1px solid rgba(248,238,215,.4); border-radius: 999px; padding: 6px 12px; }
 }
 </style>
@@ -1309,24 +1321,58 @@ const TITLES = {
 };
 
 // 1. HOME / MENU ------------------------------------------------
-function menuScreen() {
-  const last = lastPickedUp();
-  const active = [...state.orders].reverse().find(o => !o.closed);
+// Search layouts to compare (prototype controls → Search layout):
+//  A  Stacked: search bar between "Tell the bartender" and the filters
+//  B  Icon by the title: a search button next to "Menu" opens the field
+//  C  In the filter row: a search button at the start of the filter row swaps the filters for the field
+//  D  One box: search is the main box; "Tell the bartender" becomes a text link under it
+const SEARCH_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`;
+function searchField(cancel) {
   return `
-    <h1 class="menu-title">Menu</h1>
-    <div class="venue"><span>Welcome to <strong>Bitter Bar</strong></span></div>
-    ${last ? reorderCard(last) : orderInput()}
-
     <div class="msearch">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      ${SEARCH_ICON}
       <input id="menuSearch" type="search" placeholder="Search drinks or ingredients" value="${state.search.replace(/"/g, '&quot;')}"
         aria-label="Search drinks or ingredients" autocomplete="off" oninput="menuSearch(this.value)">
-      <button class="msearch-x" aria-label="Clear search" onclick="menuSearch(''); const i = $('#menuSearch'); i.value = ''; i.focus()" ${state.search ? '' : 'hidden'}>×</button>
-    </div>
+      ${cancel
+        ? `<button class="msearch-cancel" onclick="searchClose()">Cancel</button>`
+        : `<button class="msearch-x" aria-label="Clear search" onclick="menuSearch(''); const i = $('#menuSearch'); i.value = ''; i.focus()" ${state.search ? '' : 'hidden'}>×</button>`}
+    </div>`;
+}
+function searchOpen() { state.searchOpen = true; render(); setTimeout(() => { const i = $('#menuSearch'); if (i) i.focus(); }, 0); }
+function searchClose() { state.searchOpen = false; state.search = ''; render(); }
+const filterSwitch = () => `
     <div class="chips filters f-switch" role="group" aria-label="Filter the menu">
       ${SPIRIT_FILTERS.map(([v, l]) => `<button aria-pressed="${state.spiritFilter === v}" onclick="state.spiritFilter='${v}'; render()">${l}</button>`).join('')}
-    </div>
-    ${last ? orderInput() : ''}
+    </div>`;
+const tellLink = () => `<button class="oi-link" onclick="oiOpen()">Or tell the bartender in your own words <span aria-hidden="true">→</span></button>`;
+
+function menuScreen() {
+  const last = lastPickedUp();
+  const L = state.searchStyle || 'A';
+  const open = state.searchOpen || !!state.search;
+  const tell = L === 'D' ? tellLink() : orderInput();
+  const title = L === 'B'
+    ? `<div class="mtitle-row"><h1 class="menu-title">Menu</h1>
+         ${open ? '' : `<button class="msearch-icon" onclick="searchOpen()" aria-label="Search the menu">${SEARCH_ICON}</button>`}</div>`
+    : `<h1 class="menu-title">Menu</h1>`;
+  const venue = `<div class="venue"><span>Welcome to <strong>Bitter Bar</strong></span></div>`;
+
+  let top, filters;
+  if (L === 'A') { top = last ? reorderCard(last) : tell; filters = searchField(false) + filterSwitch(); }
+  if (L === 'B') { top = (open ? searchField(true) : '') + (last ? reorderCard(last) : tell); filters = filterSwitch(); }
+  if (L === 'C') {
+    top = last ? reorderCard(last) : tell;
+    filters = open ? searchField(true)
+      : `<div class="frow"><button class="msearch-icon dark" onclick="searchOpen()" aria-label="Search the menu">${SEARCH_ICON}</button>${filterSwitch()}</div>`;
+  }
+  if (L === 'D') { top = (last ? reorderCard(last) : '') + searchField(false) + (last ? '' : tell); filters = filterSwitch(); }
+
+  return `
+    ${title}
+    ${venue}
+    ${top}
+    ${filters}
+    ${last ? tell : ''}
 
     <div id="menuList"></div>
 
@@ -1402,7 +1448,8 @@ function renderMenuList() {
     <div class="section">
       <strong>${q ? `No drinks with “${state.search.trim()}”.` : 'Nothing matches that.'}</strong>
       <span class="muted">Try another flavor, like “citrus” or “mint”.</span>
-      <button onclick="state.search=''; state.spiritFilter='any'; render()">Show everything</button>
+      ${q ? `<button onclick="oiOpenWith(state.search.trim())">Tell the bartender “${state.search.trim()}”</button>` : ''}
+      <button onclick="state.search=''; state.searchOpen=false; state.spiritFilter='any'; render()">Show everything</button>
     </div>`;
 }
 
@@ -1500,6 +1547,7 @@ function withVerdict(r) {
 // "Tell the bartender" has its own page: the menu shows a button that opens it.
 function oiReset() { oi.phase = 'collapsed'; oi.text = ''; oi.result = null; oi.editing = false; }
 function oiOpen() { oiReset(); oi.phase = 'input'; go('tell'); setTimeout(() => { const t = $('#oiText'); if (t) t.focus(); }, 0); }
+function oiOpenWith(text) { oiReset(); oi.text = text; oi.phase = 'input'; go('tell'); }
 function oiClose() { oiReset(); if (current().name === 'tell') back(); else render(); }
 
 function oiSubmit() {
@@ -2536,6 +2584,13 @@ const CP_SIZES = [
   { key: '--drink-notes-size', name: 'Drink details', def: 12, min: 9,  max: 16 },
 ];
 const cpSize = z => cp.sizes[z.key] ?? z.def;
+const SEARCH_LAYOUTS = [['A', 'Stacked'], ['B', 'Icon by the title'], ['C', 'In the filter row'], ['D', 'One box']];
+function cpLayout(k) {
+  cp.searchStyle = k; state.searchStyle = k; state.searchOpen = false; state.search = '';
+  document.querySelectorAll('.cp-choices button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === k)));
+  try { localStorage.setItem(CP_KEY, JSON.stringify(cp)); } catch (e) {}
+  if (current().name !== 'menu') navRoot('menu'); else render();
+}
 function cpMix(hex, amt) {               // amt > 0 toward black, < 0 toward white (−1..1)
   const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
   const t = amt > 0 ? 0 : 255, k = Math.min(Math.abs(amt), 1);
@@ -2577,6 +2632,7 @@ function cpCopy(btn) {
 (function initColorPanel() {
   try { Object.assign(cp, JSON.parse(localStorage.getItem(CP_KEY) || '{}')); } catch (e) {}
   cp.each = cp.each || {}; cp.sizes = cp.sizes || {};
+  state.searchStyle = cp.searchStyle || 'A';
   const range = (id, val, label) => `<input id="${id}" type="range" min="-40" max="60" step="1" value="${val}" aria-label="${label}">
       <div class="cp-ends"><span>Lighter</span><span>Darker</span></div>`;
   const el = document.createElement('aside');
@@ -2584,7 +2640,11 @@ function cpCopy(btn) {
   el.setAttribute('aria-label', 'Prototype controls');
   el.innerHTML = `
     <h2>Prototype controls <button class="cp-x" aria-label="Hide controls" onclick="this.closest('.cpanel').classList.remove('open')">×</button></h2>
-    <p class="cp-note">Drag to try colors and text sizes. Saved on this device.</p>
+    <p class="cp-note">Try layouts, colors and text sizes. Saved on this device.</p>
+    <div class="cp-label">Search layout</div>
+    <div class="cp-group cp-choices" role="group" aria-label="Search layout">
+      ${SEARCH_LAYOUTS.map(([k, label]) => `<button data-layout="${k}" aria-pressed="${(cp.searchStyle || 'A') === k}" onclick="cpLayout('${k}')"><strong>${k}</strong> ${label}</button>`).join('')}
+    </div>
     <div class="cp-label">Text size</div>
     ${CP_SIZES.map(z => `
     <div class="cp-group">
@@ -2612,6 +2672,7 @@ function cpCopy(btn) {
   for (const z of CP_SIZES) el.querySelector('#cps' + CSS.escape(z.key)).addEventListener('input', e => { cp.sizes[z.key] = +e.target.value; cpApply(); });
   for (const c of CP_COLORS) el.querySelector('#cp' + CSS.escape(c.key)).addEventListener('input', e => { cp.each[c.key] = +e.target.value; cpApply(); });
   cpApply();
+  if (current().name === 'menu') render();
 })();
 </script>
 </body>
