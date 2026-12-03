@@ -476,6 +476,7 @@ details summary { color: inherit; }
 .phone[data-palette] #content .tab-row-btn { width: 100%; padding: 4px 0; background: none; border: none; box-shadow: none; color: inherit; text-align: left; font: inherit; border-radius: 8px; }
 .phone[data-palette] #content .tab-row-btn:active { background: rgba(0, 0, 0, .12); }
 .rr-head { display: flex; align-items: center; gap: 12px; }
+.rr-nth { font-size: 12px; font-weight: 400; color: var(--text-muted); margin-left: 4px; }
 .rr-list { gap: 0; padding: 4px 14px; }
 .rr-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; }
 .rr-row + .rr-row { border-top: 1px solid rgba(248, 238, 215, .14); }
@@ -1130,7 +1131,7 @@ function pickedUp(id) {
 function sameAgain(orderId) {
   // From history: repeat exactly (including gifts). From "Same again": just your own drinks.
   const o = orderId ? order(orderId) : lastPickedUp();
-  openReorderReview(o, orderId ? o.items : ownItems(o), false);
+  openReorderReview(o, splitRound(orderId ? o.items : ownItems(o)), false);
 }
 function sameAgainItem(key) {
   const o = [...state.orders].reverse().find(x => x.items.some(i => i.key === key));
@@ -1138,6 +1139,11 @@ function sameAgainItem(key) {
   openReorderReview(o, [{ ...it, qty: 1, forName: '' }], false);   // from the Tab: always one of that drink to start
 }
 
+// 2 Margaritas become two Margarita cards (1 of 2, 2 of 2), each with its own changes
+const splitRound = items => items.flatMap(i => i.qty > 1
+  ? Array.from({ length: i.qty }, (_, n) => ({ ...i, qty: 1, nth: n + 1, of: i.qty }))
+  : [{ ...i }]);
+const rrName = it => `${drink(it.id).name}${it.of > 1 ? ` <span class="rr-nth">${it.nth} of ${it.of}</span>` : ''}`;
 const SAME = 'same';
 function openReorderReview(o, items) {
   state.rr = { orderId: o.id, items: items.map(i => ({ ...i })),
@@ -1195,7 +1201,15 @@ function adjusted(i) {
   it.key = keyOf(it);
   return it;
 }
-function rrConfirm() { placeOrder(state.rr.items.map((_, i) => adjusted(i)).filter(i => i.qty > 0)); }
+function rrConfirm() {
+  const lines = [];
+  state.rr.items.map((_, i) => adjusted(i)).filter(i => i.qty > 0).forEach(it => {
+    const { nth, of, ...clean } = it;
+    const same = lines.find(l => l.key === clean.key);
+    if (same) same.qty += clean.qty; else lines.push(clean);
+  });
+  placeOrder(lines);
+}
 
 /* ---- Party: scan, buy a drink, merge tabs ---- */
 // Scan → "Buy their last drink": pays for the last drink they ordered, instantly.
@@ -2140,7 +2154,7 @@ function reorderOverview(rr, finals) {
              onkeydown="if(event.key==='Enter'){go('reorderItem',{i:${i}})}" aria-label="Change ${drink(it.id).name}">
           ${drinkArt(it.id, 'tab-art', finals[i])}
           <div class="stack" style="gap:2px;flex:1;min-width:0">
-            <strong>${drink(it.id).name}${changedMark(i, 'name')}</strong>
+            <strong>${rrName(it)}${changedMark(i, 'name')}</strong>
             <span class="muted">${it.qty === 0 ? 'Not this time' : mods((state.rrTag || 'E') === 'C' ? it : finals[i])}</span>
             ${changedMark(i, 'below')}
           </div>
@@ -2159,7 +2173,7 @@ function reorderItemScreen(s) {
       <div class="rr-head">
         ${drinkArt(it.id, 'tab-art', f)}
         <div class="stack" style="gap:2px;flex:1;min-width:0">
-          <strong>${drink(it.id).name}</strong>
+          <strong>${rrName(it)}</strong>
           <span class="muted">${it.qty === 0 ? 'Not this time' : mods(f)}</span>
         </div>
         ${rrQtyPill(it, i)}
@@ -2184,7 +2198,7 @@ function reorderReviewScreen() {
         <div class="rr-head">
           ${drinkArt(it.id, 'tab-art', finals[i])}
           <div class="stack" style="gap:2px;flex:1;min-width:0">
-            <strong>${drink(it.id).name}</strong>
+            <strong>${rrName(it)}</strong>
             <span class="muted">${it.qty === 0 ? 'Not this time' : mods(finals[i])}</span>
           </div>
           ${rrQtyPill(it, i)}
