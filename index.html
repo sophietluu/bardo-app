@@ -2513,7 +2513,7 @@ const PAY = {
 };
 const ckEsc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ckFirst = () => CK.name.trim().replace(/\s+/g, ' ');   // whatever they type: first or full name
-const ckNameInput = () => `<input id="ckName" type="text" class="ck-input" placeholder="Your name" aria-label="Your name" autocomplete="name" value="${ckEsc(CK.name)}"
+const ckNameInput = () => `<input id="ckName" type="text" class="ck-input" placeholder="Your name, what should we call you?" aria-label="Your name, what should we call you?" autocomplete="name" value="${ckEsc(CK.name)}"
   oninput="CK.name=this.value; ckSync()" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur()}">`;
 const ckCardFields = () => `
   <div class="ck-cardf">
