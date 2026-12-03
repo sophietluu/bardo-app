@@ -841,6 +841,9 @@ const state = {
    ============================================================ */
 const $ = s => document.querySelector(s);
 const money = n => '$' + n.toFixed(2);
+// The free demo drink says FREE instead of $0 / $0.00
+const priceTag = n => n === 0 ? 'FREE' : money(n);
+const priceShort = n => n === 0 ? 'FREE' : '$' + n;
 const drink = id => DRINKS.find(d => d.id === id);
 // Each drink's top-down drawing lives in assets/drinks/<id>-<name>.svg (e.g. c1-margarita.svg)
 const drinkArtSrc = id => { const d = drink(id); return `assets/drinks/${d.id}-${d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.svg`; };
@@ -1448,7 +1451,7 @@ function renderMenuList() {
           <button class="item-main" onclick="go('detail',{id:'${d.id}'})">
             ${drinkArt(d.id, 'item-photo')}
             <div class="item-text">
-              <div class="item-title"><strong>${d.name}</strong><span>$${d.price}</span></div>
+              <div class="item-title"><strong>${d.name}</strong><span>${priceShort(d.price)}</span></div>
               <span class="muted">${d.notes.join(' · ')}</span>
             </div>
           </button>
@@ -1461,7 +1464,7 @@ function renderMenuList() {
           <button class="feat-main" onclick="go('detail',{id:'${d.id}'})">
             <span class="feat-photo">${drinkArt(d.id, 'feat-art')}</span>
             <div class="feat-text">
-              <div class="item-title"><strong>${d.name}</strong><span>$${d.price}</span></div>
+              <div class="item-title"><strong>${d.name}</strong><span>${priceShort(d.price)}</span></div>
               <span class="muted">${d.notes.join(' · ')}</span>
             </div>
           </button>
@@ -1698,7 +1701,7 @@ function orderInput() {
         </div>` : ''}
       <div class="oi-perf" aria-hidden="true"></div>
       <button class="full" onclick="oiAdd()" ${r.spiritIssue || r.verdict === 'nostock' ? 'disabled' : ''}>
-        ${r.verdict === 'partial' ? 'Add without that' : 'Add to order'} · ${money(unit * r.qty)}
+        ${r.verdict === 'partial' ? 'Add without that' : 'Add to order'} · ${priceTag(unit * r.qty)}
       </button>
       <div class="row"><button onclick="oiEdit()">Retype</button><button onclick="oiClose()">Cancel</button></div>
     </div>`;
@@ -1901,7 +1904,7 @@ function quizPickRow(d, a) {
           <button class="item-main" onclick="go('detail',{id:'${d.id}', spirit:'${pickSpirit(d, a)}'})">
             <span class="alc-art">${drinkArt(d.id, 'item-photo')}${show && st === 'B' ? alcBadge(info) : ''}</span>
             <div class="item-text">
-              <div class="item-title"><strong>${d.name}${show && st === 'A' ? alcTag(info) : ''}</strong><span>$${d.price}</span></div>
+              <div class="item-title"><strong>${d.name}${show && st === 'A' ? alcTag(info) : ''}</strong><span>${priceShort(d.price)}</span></div>
               <span class="muted">${d.notes.join(' · ')}</span>
               ${show && st === 'C' ? alcLine(info) : ''}
             </div>
@@ -1953,7 +1956,7 @@ function detailScreen(s) {
   return `
     ${drinkArt(d.id, 'detail-art', sel)}
     <div class="stack">
-      <div class="row"><h2>${d.name}</h2><span>${money(d.price)}</span></div>
+      <div class="row"><h2>${d.name}</h2><span>${priceTag(d.price)}</span></div>
       <span class="muted">${d.cat} · ${d.notes.join(' · ')}</span>
     </div>
     ${detailGroups(d).map(g => optGroup(g.label, g.key, g.options) + (g.key === 'spirit' ? doubleToggle(sel) : '')).join('')}
@@ -1965,7 +1968,7 @@ function detailScreen(s) {
         <button onclick="state.sel.qty++; render()" aria-label="More">+</button>
       </div>
     </div>
-    <button class="full" onclick="addToCart('${d.id}')">Add to order · ${money(unit * sel.qty)}</button>
+    <button class="full" onclick="addToCart('${d.id}')">Add to order · ${priceTag(unit * sel.qty)}</button>
   `;
 }
 
@@ -1981,11 +1984,11 @@ function cartScreen() {
     <div class="receipt">
       <div class="rc-body">
         ${state.cart.map(cartLine).join('')}
-        <div class="row rc-total"><span>Total</span><strong>${money(cartTotal())}</strong></div>
+        <div class="row rc-total"><span>Total</span><strong>${priceTag(cartTotal())}</strong></div>
       </div>
       <div class="rc-perf" aria-hidden="true"></div>
       <div class="rc-stub">
-        <button class="full" onclick="this.disabled = true; placeCartOrder()">Send to bar · ${money(cartTotal())}</button>
+        <button class="full" onclick="this.disabled = true; placeCartOrder()">Send to bar</button>
       </div>
     </div>
     <button onclick="closeDrawer()">+ Add something else</button>
@@ -2001,7 +2004,7 @@ function cartLine(i) {
     <div class="line q-line q-thumb-line">
       <div class="q-thumb" aria-hidden="true">${drinkArt(i.id, 'q-thumb-art', i)}${i.qty > 1 ? `<span class="q-thumb-n">${i.qty}</span>` : ''}</div>
       <div class="stack" style="gap:2px;flex:1;min-width:0"><strong>${d.name}</strong><span class="muted">${mods(i)}</span></div>
-      <div class="q-right"><span>${money(i.qty * i.unit)}</span>
+      <div class="q-right"><span>${priceTag(i.qty * i.unit)}</span>
         <span class="q-pill"><button onclick="changeQty('${k}',-1)" aria-label="Fewer ${d.name}">−</button><span>${i.qty}</span><button onclick="changeQty('${k}',1)" aria-label="More ${d.name}">+</button></span></div>
     </div>`;
 }
@@ -2029,7 +2032,7 @@ function statusScreen(s) {
     ${o.status === 'ready' ? '' : `<span class="muted">No need to wait at the bar. We’ll ping you when it’s ready.</span>`}
     <div class="section">
       <span class="muted">Your drinks</span>
-      ${o.items.map(i => `<div class="row"><span>${drink(i.id).name} ×${i.qty}${forLabel(i)}</span><span>${money(i.qty * i.unit)}</span></div>`).join('')}
+      ${o.items.map(i => `<div class="row"><span>${drink(i.id).name} ×${i.qty}${forLabel(i)}</span><span>${priceTag(i.qty * i.unit)}</span></div>`).join('')}
       ${o.treatFrom ? `<span class="muted">One of these is on ${o.treatFrom}</span>` : ''}
       ${o.others ? `<span class="muted">+ ${o.others} more for your party</span>` : ''}
     </div>
@@ -2239,7 +2242,7 @@ function tabScreen() {
     </div>
     <div class="section">
       <strong>Your drinks</strong>
-      ${state.tab.myItems.length ? state.tab.myItems.map(i => `<div class="row"><span>${drink(i.id).name} ×${i.qty}${forLabel(i)}</span><span>${money(i.qty * i.unit)}</span></div>`).join('') : '<span class="muted">Nothing yet.</span>'}
+      ${state.tab.myItems.length ? state.tab.myItems.map(i => `<div class="row"><span>${drink(i.id).name} ×${i.qty}${forLabel(i)}</span><span>${priceTag(i.qty * i.unit)}</span></div>`).join('') : '<span class="muted">Nothing yet.</span>'}
     </div>
     <button class="full" onclick="navRoot('menu')">Order something</button>
   `;
@@ -2363,7 +2366,7 @@ function render() {
   $('#cartbar').innerHTML = state.cart.length
     ? `<button class="cc" onclick="openCart()">
         <span class="cc-main"><span class="cc-count">${notSent(cartCount())}</span><span class="cc-sub">Tap to review</span></span>
-        <span class="cc-total">${money(cartTotal())} <span aria-hidden="true">›</span></span>
+        <span class="cc-total">${priceTag(cartTotal())} <span aria-hidden="true">›</span></span>
       </button>`
     : '';
 
@@ -2510,7 +2513,7 @@ const PAY = {
 };
 const ckEsc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ckFirst = () => CK.name.trim().replace(/\s+/g, ' ');   // whatever they type: first or full name
-const ckNameInput = () => `<input id="ckName" type="text" class="ck-input" placeholder="Your name" autocomplete="name" value="${ckEsc(CK.name)}"
+const ckNameInput = () => `<input id="ckName" type="text" class="ck-input" placeholder="Your name" aria-label="Your name" autocomplete="name" value="${ckEsc(CK.name)}"
   oninput="CK.name=this.value; ckSync()" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur()}">`;
 const ckCardFields = () => `
   <div class="ck-cardf">
@@ -2532,7 +2535,7 @@ function ckDraw() {
     <div class="ck-sheet" role="dialog" aria-label="Name and payment">
       <span class="ck-grab" aria-hidden="true"></span>
       <p class="ck-h">One last thing</p>
-      <label class="ck-field"><span>Name for the bar</span>${ckNameInput()}</label>
+      <label class="ck-field">${ckNameInput()}</label>
       ${CK.card
         ? `${ckCardFields()}<button class="ck-go" data-go onclick="CK.method='card'; ckSend()">Send order</button>
            <button class="ck-link" onclick="CK.card=false; ckDraw()">Use Apple Pay or Google Pay instead</button>`
