@@ -552,9 +552,9 @@ details summary { color: inherit; }
 .mtitle-row { display: flex; align-items: center; justify-content: space-between; }
 .mtitle-end { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 /* Bunny badge: the bunny in the middle, "Help me pick" curving once from the top down the right side.
-   The size slider sets the whole badge. */
-.phone .top-bunny, .phone[data-palette] .top-bunny { position: relative; width: var(--top-bunny-size, 85px); height: var(--top-bunny-size, 85px); padding: 0; background: none; border: none; box-shadow: none; min-height: 0; cursor: pointer; }
-.phone .top-bunny img { position: absolute; left: 50%; top: 50%; width: 88.2%; height: 88.2%; transform: translate(-50%, -50%);   /* 75px at the default 85px badge */ display: block; object-fit: contain; }
+   The size slider sets the bunny only; the words keep their size and place. */
+.phone .top-bunny, .phone[data-palette] .top-bunny { position: relative; width: 85px; height: 85px; padding: 0; background: none; border: none; box-shadow: none; min-height: 0; cursor: pointer; }
+.phone .top-bunny img { position: absolute; left: 50%; top: 50%; width: var(--top-bunny-size, 75px); height: var(--top-bunny-size, 75px); transform: translate(-50%, -50%);   /* the slider sizes the bunny only; the words stay put */ display: block; object-fit: contain; }
 .top-bunny-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: rotate(-28deg); }   /* start the words up-left of the top */
 .top-bunny-ring text { fill: var(--text); font-family: 'Alata', sans-serif; font-weight: 400; font-size: 13px; letter-spacing: .3px; }
 .phone[data-palette] .msearch-icon { flex: none; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--surface); color: var(--text); border: none; border-radius: var(--radius); }
@@ -2611,7 +2611,7 @@ const CP_SIZES = [
   { key: '--menu-title-size',  name: 'Menu title',    def: 60, min: 40, max: 84 },
   { key: '--drink-name-size',  name: 'Drink names',   def: 16, min: 13, max: 22 },
   { key: '--drink-notes-size', name: 'Drink details', def: 12, min: 9,  max: 16 },
-  { key: '--top-bunny-size',   name: 'Bunny by the title', def: 85, min: 30, max: 110 },
+  { key: '--top-bunny-size',   name: 'Bunny by the title', def: 75, min: 40, max: 95 },
 ];
 const cpSize = z => cp.sizes[z.key] ?? z.def;
 const SEARCH_LAYOUTS = [['A', 'Stacked'], ['B', 'Icon by the title'], ['C', 'In the filter row'], ['D', 'One box'], ['E', 'One box, filters first']];
