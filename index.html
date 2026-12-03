@@ -664,40 +664,6 @@ details summary { color: inherit; }
 .n-slide .n-enjoy { opacity: calc((var(--p) - 40) / 45); padding: 0; font-size: 18px; color: var(--on-accent, var(--cream)); }
 
 /* Notification picker in the prototype controls */
-/* Prototype controls: color panel beside the phone (desktop). On a phone it shows only with ?tune, floating on top. */
-.cpanel { width: 260px; padding: 16px; border-radius: 16px; background: #1d1518; color: #f8eed7; font-family: 'Alata', system-ui, sans-serif; font-size: 13px;
-  display: flex; flex-direction: column; gap: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
-.cpanel h2 { font-size: 15px; font-weight: 400; margin: 0; display: flex; justify-content: space-between; align-items: center; }
-.cpanel .cp-note { font-size: 11px; opacity: .65; line-height: 1.4; margin: -8px 0 0; }
-.cp-group { display: flex; flex-direction: column; gap: 6px; }
-.cp-label { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin-bottom: -6px; }
-.cp-label + .cp-group { border-top: none; padding-top: 0; }
-.cp-group + .cp-group { border-top: 1px solid rgba(248,238,215,.15); padding-top: 12px; }
-.cp-head { display: flex; align-items: center; gap: 8px; }
-.cp-sw { width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(248,238,215,.35); flex: none; }
-.cp-name { flex: 1; }
-.cp-hex { font-size: 11px; opacity: .7; font-variant-numeric: tabular-nums; }
-.cpanel input[type=range] { width: 100%; accent-color: #bc431a; margin: 0; }
-.cp-ends { display: flex; justify-content: space-between; font-size: 10px; opacity: .55; margin-top: -2px; }
-.cp-actions { display: flex; gap: 8px; }
-.cp-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.cpanel .cp-choices button { border-radius: 10px; text-align: left; padding: 7px 9px; line-height: 1.25; }
-.cpanel .cp-choices button[aria-pressed="true"] { background: #f8eed7; color: #1d1518; border-color: #f8eed7; }
-.cpanel button { font: inherit; font-size: 12px; color: #f8eed7; background: transparent; border: 1px solid rgba(248,238,215,.5); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
-.cpanel .cp-x { border: none; font-size: 18px; padding: 0 4px; line-height: 1; display: none; }
-/* Desktop: pinned in the empty space left of the phone, so it never pushes the phone around */
-@media (min-width: 960px) {
-  .cpanel { position: fixed; top: 24px; left: 24px; max-height: calc(100vh - 48px); overflow: auto; }
-}
-/* Phone: a small "Colors" button top right opens the panel over the top half of the screen */
-.cp-pill { display: none; }
-@media (max-width: 500px) {
-  .cpanel { display: none; }
-  .cpanel.open { display: flex; position: fixed; z-index: 1000; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 8px; right: 8px; width: auto; max-height: 48dvh; overflow: auto; }
-  .cpanel .cp-x { display: block; }
-  .cp-pill { display: block; position: fixed; z-index: 999; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translateX(-50%); font: 12px 'Alata', system-ui, sans-serif;
-    color: #f8eed7; background: rgba(29, 21, 24, .85); border: 1px solid rgba(248,238,215,.4); border-radius: 999px; padding: 6px 12px; }
-}
 </style>
 </head>
 <body>
@@ -1360,7 +1326,7 @@ const tellLink = () => `<button class="oi-link" onclick="oiOpen()">Or tell the b
 
 function menuScreen() {
   const last = lastPickedUp();
-  const L = state.searchStyle || 'A';
+  const L = state.searchStyle || 'D';   // chosen layout; the others stay here for reference
   const open = state.searchOpen || !!state.search;
   const tell = L === 'D' || L === 'E' ? tellLink() : orderInput();
   const title = `<div class="mtitle-row"><h1 class="menu-title">Menu</h1>
@@ -2547,116 +2513,6 @@ function previewNotice() {
 
 render();
 
-// PROTOTYPE CONTROLS: COLORS ------------------------------------
-// A panel beside the phone with a darkness slider for each brand color, plus one that moves all the plums together.
-// Text and drink art stay as they are. Settings are saved on this device. On a phone, the "Colors" button opens it.
-const CP_COLORS = [
-  { key: '--bg',        name: 'Background',  hex: '#3b2e33' },
-  { key: '--surface',   name: 'Cards',       hex: '#68535c' },
-  { key: '--surface-2', name: 'Raised tiles', hex: '#7a6570' },
-  { key: '--bar-bg',    name: 'Tab bar',     hex: '#231a1e' },
-  { key: '--accent',    name: 'Rust buttons', hex: '#bc431a', own: true },   // not moved by "All plums"
-];
-const CP_KEY = 'bardo-colors-v3';   // bumped when defaults change, so old slider positions don't carry over
-const cp = { all: 0, each: {}, sizes: {} };
-// Text sizes on the menu (px): today's size is the default
-const CP_SIZES = [
-  { key: '--menu-title-size',  name: 'Menu title',    def: 60, min: 40, max: 84 },
-  { key: '--drink-name-size',  name: 'Drink names',   def: 16, min: 13, max: 22 },
-  { key: '--drink-notes-size', name: 'Drink details', def: 12, min: 9,  max: 16 },
-  { key: '--top-bunny-size',   name: 'Bunny by the title', def: 75, min: 40, max: 95 },
-];
-const cpSize = z => cp.sizes[z.key] ?? z.def;
-const SEARCH_LAYOUTS = [['A', 'Stacked'], ['B', 'Icon by the title'], ['C', 'In the filter row'], ['D', 'One box'], ['E', 'One box, filters first']];
-function cpLayout(k) {
-  cp.searchStyle = k; state.searchStyle = k; state.searchOpen = false; state.search = '';
-  document.querySelectorAll('.cp-choices button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === k)));
-  try { localStorage.setItem(CP_KEY, JSON.stringify(cp)); } catch (e) {}
-  if (current().name !== 'menu') navRoot('menu'); else render();
-}
-function cpMix(hex, amt) {               // amt > 0 toward black, < 0 toward white (−1..1)
-  const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
-  const t = amt > 0 ? 0 : 255, k = Math.min(Math.abs(amt), 1);
-  return '#' + c.map(v => Math.round(v + (t - v) * k).toString(16).padStart(2, '0')).join('');
-}
-const cpValue = c => cpMix(c.hex, ((c.own ? 0 : cp.all) + (cp.each[c.key] || 0)) / 100);
-function cpApply() {
-  const phone = document.querySelector('.phone');
-  for (const c of CP_COLORS) {
-    const v = cpValue(c);
-    phone.style.setProperty(c.key, v);
-    const sw = document.getElementById('cpsw' + c.key), hx = document.getElementById('cphex' + c.key);
-    if (sw) sw.style.background = v;
-    if (hx) hx.textContent = v;
-  }
-  for (const z of CP_SIZES) {
-    phone.style.setProperty(z.key, cpSize(z) + 'px');
-    const lab = document.getElementById('cpz' + z.key);
-    if (lab) lab.textContent = cpSize(z) + 'px' + (cpSize(z) === z.def ? ' (now)' : '');
-  }
-  const bg = cpValue(CP_COLORS[0]), bar = cpValue(CP_COLORS[3]);
-  document.documentElement.style.setProperty('--page-top', bg);
-  document.documentElement.style.setProperty('--page-bottom', bar);
-  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = bg;
-  const al = document.getElementById('cpAllVal');
-  if (al) al.textContent = cp.all === 0 ? 'Original' : cp.all > 0 ? `${cp.all}% darker` : `${-cp.all}% lighter`;
-  try { localStorage.setItem(CP_KEY, JSON.stringify(cp)); } catch (e) {}
-}
-function cpReset() {
-  cp.all = 0; cp.each = {}; cp.sizes = {};
-  document.querySelectorAll('.cpanel input[type=range]').forEach(r => r.value = r.dataset.def || 0);
-  cpApply();
-}
-function cpCopy(btn) {
-  const text = [...CP_COLORS.map(c => `${c.name}: ${cpValue(c)}`), ...CP_SIZES.map(z => `${z.name}: ${cpSize(z)}px`)].join('\n');
-  const done = () => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy settings', 1400); };
-  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(done, () => { prompt('Copy these colors:', text); });
-}
-(function initColorPanel() {
-  try { Object.assign(cp, JSON.parse(localStorage.getItem(CP_KEY) || '{}')); } catch (e) {}
-  cp.each = cp.each || {}; cp.sizes = cp.sizes || {};
-  state.searchStyle = cp.searchStyle || 'A';
-  const range = (id, val, label) => `<input id="${id}" type="range" min="-40" max="60" step="1" value="${val}" aria-label="${label}">
-      <div class="cp-ends"><span>Lighter</span><span>Darker</span></div>`;
-  const el = document.createElement('aside');
-  el.className = 'cpanel' + (new URLSearchParams(location.search).has('tune') ? ' open' : '');
-  el.setAttribute('aria-label', 'Prototype controls');
-  el.innerHTML = `
-    <h2>Prototype controls <button class="cp-x" aria-label="Hide controls" onclick="this.closest('.cpanel').classList.remove('open')">×</button></h2>
-    <p class="cp-note">Try layouts, colors and text sizes. Saved on this device.</p>
-    <div class="cp-label">Search layout</div>
-    <div class="cp-group cp-choices" role="group" aria-label="Search layout">
-      ${SEARCH_LAYOUTS.map(([k, label]) => `<button data-layout="${k}" aria-pressed="${(cp.searchStyle || 'A') === k}" onclick="cpLayout('${k}')"><strong>${k}</strong> ${label}</button>`).join('')}
-    </div>
-    <div class="cp-label">Text size</div>
-    ${CP_SIZES.map(z => `
-    <div class="cp-group">
-      <div class="cp-head"><span class="cp-name">${z.name}</span><span class="cp-hex" id="cpz${z.key}"></span></div>
-      <input id="cps${z.key}" type="range" min="${z.min}" max="${z.max}" step="1" value="${cpSize(z)}" data-def="${z.def}" aria-label="${z.name} size">
-      <div class="cp-ends"><span>Smaller</span><span>Bigger</span></div>
-    </div>`).join('')}
-    <div class="cp-label">Colors</div>
-    <div class="cp-group">
-      <div class="cp-head"><span class="cp-name"><strong>All plums</strong></span><span class="cp-hex" id="cpAllVal"></span></div>
-      ${range('cpAll', cp.all, 'All plum colors')}
-    </div>
-    ${CP_COLORS.map(c => `
-    <div class="cp-group">
-      <div class="cp-head"><span class="cp-sw" id="cpsw${c.key}"></span><span class="cp-name">${c.name}</span><span class="cp-hex" id="cphex${c.key}"></span></div>
-      ${range('cp' + c.key, cp.each[c.key] || 0, c.name)}
-    </div>`).join('')}
-    <div class="cp-actions"><button onclick="cpReset()">Reset</button><button onclick="cpCopy(this)">Copy settings</button></div>`;
-  document.body.appendChild(el);
-  const pill = document.createElement('button');
-  pill.className = 'cp-pill'; pill.textContent = 'Controls'; pill.setAttribute('aria-label', 'Open prototype controls');
-  pill.onclick = () => el.classList.toggle('open');
-  document.body.appendChild(pill);
-  el.querySelector('#cpAll').addEventListener('input', e => { cp.all = +e.target.value; cpApply(); });
-  for (const z of CP_SIZES) el.querySelector('#cps' + CSS.escape(z.key)).addEventListener('input', e => { cp.sizes[z.key] = +e.target.value; cpApply(); });
-  for (const c of CP_COLORS) el.querySelector('#cp' + CSS.escape(c.key)).addEventListener('input', e => { cp.each[c.key] = +e.target.value; cpApply(); });
-  cpApply();
-  if (current().name === 'menu') render();
-})();
 </script>
 </body>
 </html>
