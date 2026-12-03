@@ -478,9 +478,11 @@ details summary { color: inherit; }
 .phone[data-palette] #content .tab-row-btn { width: 100%; padding: 4px 0; background: none; border: none; box-shadow: none; color: inherit; text-align: left; font: inherit; border-radius: 8px; }
 .phone[data-palette] #content .tab-row-btn:active { background: rgba(0, 0, 0, .12); }
 .rr-head { display: flex; align-items: center; gap: 12px; }
-.rr-nth { font-size: 12px; font-weight: 400; color: var(--text-muted); margin-left: 4px; white-space: nowrap; display: inline-block; }   /* "2 of 3" never splits across lines */
+/* "2 of 3" stays on the line with the end of the name */
+.rr-keep { white-space: nowrap; }
+.rr-nth { font-size: 12px; font-weight: 400; color: var(--text-muted); margin-left: 2px; }
 .rr-list { gap: 0; padding: 4px 14px; }
-.rr-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; }
+.rr-row { display: flex; align-items: center; gap: 9px; padding: 10px 0; cursor: pointer; }
 .rr-row + .rr-row { border-top: 1px solid rgba(248, 238, 215, .14); }
 .rr-row.is-skipped .tab-art { opacity: .4; }
 .rr-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-left: 7px; vertical-align: 2px; }
@@ -1145,7 +1147,13 @@ function sameAgainItem(key) {
 const splitRound = items => items.flatMap(i => i.qty > 1
   ? Array.from({ length: i.qty }, (_, n) => ({ ...i, qty: 1, nth: n + 1, of: i.qty }))
   : [{ ...i }]);
-const rrName = it => `${drink(it.id).name}${it.of > 1 ? ` <span class="rr-nth">${it.nth} of ${it.of}</span>` : ''}`;
+// The count rides with the name's last word, so it never splits off or cuts the name short
+const rrName = it => {
+  const name = drink(it.id).name;
+  if (!(it.of > 1)) return name;
+  const cut = name.lastIndexOf(' ');
+  return `${name.slice(0, cut + 1)}<span class="rr-keep">${name.slice(cut + 1)} <span class="rr-nth">${it.nth} of ${it.of}</span></span>`;
+};
 const SAME = 'same';
 function openReorderReview(o, items) {
   state.rr = { orderId: o.id, items: items.map(i => ({ ...i })),
