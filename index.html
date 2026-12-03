@@ -225,10 +225,10 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 .pt-cap { font-size: 12px; text-align: center; align-self: center; color: var(--text-muted); }
 .pt-big { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0; }
 .pt-big .fake-qr { width: 168px; height: 168px; }
-.pt-seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: #2e2227; }
+.pt-seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--bar-bg); }
 .phone[data-palette] .section .pt-seg button.pt-seg-b { border: none; border-radius: 999px; padding: 8px; background: none; color: var(--text-muted); font-size: 13px; }
 .phone[data-palette] .section .pt-seg button.pt-seg-b[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
-.phone[data-palette] .section .pt-viewfinder.pt-viewfinder.pt-viewfinder { width: 100%; height: 168px; border-radius: 12px; border: 2px dashed var(--text-muted); background: #2e2227; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 13px; color: var(--text); }
+.phone[data-palette] .section .pt-viewfinder.pt-viewfinder.pt-viewfinder { width: 100%; height: 168px; border-radius: 12px; border: 2px dashed var(--text-muted); background: var(--bar-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 13px; color: var(--text); }
 .pt-viewfinder .pt-ico { width: 44px; height: 44px; }
 
 /* ---- First send: name + payment, in a short sheet ---- */
@@ -278,7 +278,7 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
   html, body { height: 100%; }
   /* Pin the page so iOS doesn't rubber-band it; only the menu list scrolls and bounces.
      If the page does bounce, the top shows plum and the bottom shows the Tab bar's dark color. */
-  html { background: linear-gradient(#4a3940 50%, #2e2227 50%); overscroll-behavior: none; }
+  html { background: linear-gradient(var(--page-top, #4a3940) 50%, var(--page-bottom, #2e2227) 50%); overscroll-behavior: none; }
   body { padding: 0; display: block; background: transparent; overscroll-behavior: none; position: fixed; inset: 0; overflow: hidden; }
   .phone { width: 100vw; height: 100vh; height: 100dvh; border: none; }
   .phone input, .phone textarea { font-size: 16px; }   /* 16px or more: iOS doesn't zoom in on tap */
@@ -649,6 +649,14 @@ details summary { color: inherit; }
 .n-slide .n-enjoy { opacity: calc((var(--p) - 40) / 45); padding: 0; font-size: 18px; color: var(--on-accent, var(--cream)); }
 
 /* Notification picker in the prototype controls */
+/* Darkness slider (open the app with ?tune) */
+.tune { position: fixed; z-index: 1000; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 10px; width: 230px; padding: 12px 14px; border-radius: 14px;
+  background: #1d1518; color: #f8eed7; font-family: 'Alata', system-ui, sans-serif; font-size: 13px; box-shadow: 0 6px 24px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 8px; }
+.tune-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tune input[type=range] { width: 100%; accent-color: #bc431a; }
+.tune button { font: inherit; font-size: 12px; color: #f8eed7; background: transparent; border: 1px solid rgba(248,238,215,.5); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.tune .tune-x { border: none; font-size: 16px; padding: 0 4px; line-height: 1; }
+.tune-ends { display: flex; justify-content: space-between; font-size: 11px; opacity: .7; }
 </style>
 </head>
 <body>
@@ -2481,6 +2489,45 @@ function previewNotice() {
 }
 
 render();
+
+// DARKNESS SLIDER ------------------------------------------------
+// Moves the plum backgrounds, cards and Tab bar darker (+) or lighter (−) together.
+// Text, rust buttons and drink art stay as they are. Saved on this device.
+// Shown when the address ends in ?tune; the saved setting applies either way.
+const TUNE_BASE = { '--bg': '#4a3940', '--surface': '#68535c', '--surface-2': '#7a6570', '--bar-bg': '#2e2227' };
+const TUNE_KEY = 'bardo-darkness';
+function tuneMix(hex, amt) {             // amt > 0 toward black, < 0 toward white (−1..1)
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
+  const t = amt > 0 ? 0 : 255, k = Math.abs(amt);
+  return '#' + c.map(v => Math.round(v + (t - v) * k).toString(16).padStart(2, '0')).join('');
+}
+function setDarkness(v) {
+  const phone = document.querySelector('.phone'), amt = v / 100;
+  const out = {};
+  for (const [k, hex] of Object.entries(TUNE_BASE)) { out[k] = tuneMix(hex, amt); phone.style.setProperty(k, out[k]); }
+  document.documentElement.style.setProperty('--page-top', out['--bg']);
+  document.documentElement.style.setProperty('--page-bottom', out['--bar-bg']);
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = out['--bg'];
+  try { localStorage.setItem(TUNE_KEY, String(v)); } catch (e) {}
+  const lab = document.getElementById('tuneVal');
+  if (lab) lab.textContent = v === 0 ? 'Original' : v > 0 ? `${v}% darker` : `${-v}% lighter`;
+}
+(function initTune() {
+  let v = 0;
+  try { v = parseInt(localStorage.getItem(TUNE_KEY) || '0', 10) || 0; } catch (e) {}
+  if (new URLSearchParams(location.search).has('tune')) {
+    const el = document.createElement('div');
+    el.className = 'tune';
+    el.innerHTML = `
+      <div class="tune-row"><strong>Darkness</strong><span id="tuneVal"></span><button class="tune-x" aria-label="Hide slider" onclick="this.closest('.tune').remove()">×</button></div>
+      <input id="tuneRange" type="range" min="-40" max="60" step="1" value="${v}" aria-label="Background darkness">
+      <div class="tune-ends"><span>Lighter</span><span>Darker</span></div>
+      <div class="tune-row"><span></span><button onclick="document.getElementById('tuneRange').value=0; setDarkness(0)">Reset</button></div>`;
+    document.body.appendChild(el);
+    el.querySelector('#tuneRange').addEventListener('input', e => setDarkness(+e.target.value));
+  }
+  setDarkness(v);
+})();
 </script>
 </body>
 </html>
