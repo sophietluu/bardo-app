@@ -1631,7 +1631,7 @@ function orderInput() {
     </button>`;
 
   if (oi.phase === 'input' || oi.phase === 'thinking') return `
-    <div class="oi">
+    <div class="oi oi-receipt">
       <strong>Tell the bartender in your own words</strong>
       <textarea id="oiText" placeholder="e.g. Gin and tonic, extra lime"
         oninput="oi.text=this.value" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();oiSubmit()}"
@@ -1644,7 +1644,7 @@ function orderInput() {
   // Result: structured order + can-we-make-it check
   const r = oi.result;
   if (r.verdict === 'nomatch') return `
-    <div class="oi">
+    <div class="oi oi-receipt">
       <span class="muted">You said: “${oi.text}”</span>
       <div class="verdict">We couldn’t find that drink on the menu.${r.suggestions.length ? ' Did you mean:' : ''}</div>
       ${r.suggestions.map(x => `<button onclick="oiClose(); go('detail',{id:'${x.id}'})">${x.name} · ${x.notes.join(' · ')}</button>`).join('')}
