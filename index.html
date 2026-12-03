@@ -2534,8 +2534,8 @@ function ckDraw() {
     <div class="ck-scrim" onclick="ckCancel()"></div>
     <div class="ck-sheet" role="dialog" aria-label="Name and payment">
       <span class="ck-grab" aria-hidden="true"></span>
-      <p class="ck-h">One last thing, what should we call you?</p>
-      <label class="ck-field">${ckNameInput()}</label>
+      <p class="ck-h">One last thing</p>
+      <label class="ck-field"><span>What should we call you?</span>${ckNameInput()}</label>
       ${CK.card
         ? `${ckCardFields()}<button class="ck-go" data-go onclick="CK.method='card'; ckSend()">Send order</button>
            <button class="ck-link" onclick="CK.card=false; ckDraw()">Use Apple Pay or Google Pay instead</button>`
