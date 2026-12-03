@@ -542,7 +542,9 @@ details summary { color: inherit; }
 .phone[data-palette] .item-add { background: transparent; border-color: var(--text); color: var(--text); }
 .phone[data-palette] .oi-go { background: var(--accent); color: var(--on-accent); }
 .phone[data-palette] .oi.oi-collapsed { box-shadow: none; }
-.msearch { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; background: var(--surface); border-radius: var(--radius); color: var(--text-muted); }
+.msearch-glass { display: flex; align-items: center; padding-right: 6px; }
+.msearch-glass[hidden], .msearch-x[hidden] { display: none; }
+.msearch { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px; background: var(--surface); border-radius: var(--radius); color: var(--text-muted); }
 .phone .msearch input[type="search"] { flex: 1; min-width: 0; padding: 8px 0; border: none; background: transparent; color: var(--text); font: inherit; font-size: 16px; outline: none; -webkit-appearance: none; appearance: none; }
 .phone .msearch input::placeholder { color: var(--text-muted); }
 .phone .msearch input::-webkit-search-cancel-button { display: none; }
@@ -1331,12 +1333,12 @@ const SEARCH_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none"
 function searchField(cancel) {
   return `
     <div class="msearch">
-      ${SEARCH_ICON}
       <input id="menuSearch" type="search" placeholder="Search drinks or ingredients" value="${state.search.replace(/"/g, '&quot;')}"
         aria-label="Search drinks or ingredients" autocomplete="off" oninput="menuSearch(this.value)">
       ${cancel
         ? `<button class="msearch-cancel" onclick="searchClose()">Cancel</button>`
         : `<button class="msearch-x" aria-label="Clear search" onclick="menuSearch(''); const i = $('#menuSearch'); i.value = ''; i.focus()" ${state.search ? '' : 'hidden'}>×</button>`}
+      <span class="msearch-glass" ${state.search && !cancel ? 'hidden' : ''}>${SEARCH_ICON}</span>
     </div>`;
 }
 function searchOpen() { state.searchOpen = true; render(); setTimeout(() => { const i = $('#menuSearch'); if (i) i.focus(); }, 0); }
@@ -1404,6 +1406,7 @@ function reorderCard(last) {
 function menuSearch(v) {
   state.search = v;
   const x = document.querySelector('.msearch-x'); if (x) x.hidden = !v;
+  const g = document.querySelector('.msearch-glass'); if (g && x) g.hidden = !!v;
   renderMenuList();
 }
 function renderMenuList() {
