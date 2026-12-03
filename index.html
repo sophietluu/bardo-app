@@ -551,8 +551,12 @@ details summary { color: inherit; }
 .msearch:focus-within { outline: 2px solid var(--text-muted); outline-offset: 0; }
 .mtitle-row { display: flex; align-items: center; justify-content: space-between; }
 .mtitle-end { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-.phone .top-bunny, .phone[data-palette] .top-bunny { width: var(--top-bunny-size, 85px); height: calc(var(--top-bunny-size, 85px) * .9); padding: 0; background: none; border: none; box-shadow: none; min-height: 0; cursor: pointer; }
-.phone .top-bunny img { width: 100%; height: 100%; display: block; }
+/* Bunny badge: the bunny in the middle, "Help me pick" curving once from the top down the right side.
+   The size slider sets the whole badge. */
+.phone .top-bunny, .phone[data-palette] .top-bunny { position: relative; width: var(--top-bunny-size, 85px); height: var(--top-bunny-size, 85px); padding: 0; background: none; border: none; box-shadow: none; min-height: 0; cursor: pointer; }
+.phone .top-bunny img { position: absolute; left: 50%; top: 50%; width: 70%; height: 70%; transform: translate(-50%, -50%); display: block; object-fit: contain; }
+.top-bunny-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.top-bunny-ring text { fill: var(--text); font-family: 'Alata', sans-serif; font-weight: 400; font-size: 13px; letter-spacing: .3px; }
 .phone[data-palette] .msearch-icon { flex: none; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--surface); color: var(--text); border: none; border-radius: var(--radius); }
 .phone[data-palette] .msearch-icon.dark { background: rgba(0, 0, 0, .22); border-radius: 999px; }
 
@@ -1370,7 +1374,13 @@ function menuScreen() {
   const title = `<div class="mtitle-row"><h1 class="menu-title">Menu</h1>
        <div class="mtitle-end">
          ${L === 'B' && !open ? `<button class="msearch-icon" onclick="searchOpen()" aria-label="Search the menu">${SEARCH_ICON}</button>` : ''}
-         <button class="top-bunny" aria-label="Help me pick a drink" onclick="go('quiz')"><img src="${topBunnySrc()}" alt=""></button>
+         <button class="top-bunny" aria-label="Help me pick a drink" onclick="go('quiz')">
+           <svg class="top-bunny-ring" viewBox="0 0 100 100" aria-hidden="true">
+             <defs><path id="hmpRing" d="M50 6 a44 44 0 1 1 0 88 a44 44 0 1 1 0 -88"/></defs>
+             <text><textPath href="#hmpRing" startOffset="1">Help me pick</textPath></text>
+           </svg>
+           <img src="${topBunnySrc()}" alt="">
+         </button>
        </div></div>`;
   const venue = `<div class="venue"><span>Welcome to <strong>Bitter Bar</strong></span></div>`;
 
