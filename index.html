@@ -1344,7 +1344,8 @@ function searchField(cancel) {
       <span class="msearch-glass" ${state.search && !cancel ? 'hidden' : ''}>${SEARCH_ICON}</span>
     </div>`;
 }
-let topBunny = null;   // the spin's image address while it plays; null once it's done
+// Spins once, the first time the menu shows, then stays still for good (tapping opens Help me pick).
+let topBunny = null;   // the spin's image address while it plays; undefined once it's done
 function topBunnySrc() {
   if (topBunny === undefined) return 'assets/icons/brand/bunny-still.svg';
   if (!topBunny) {
@@ -1352,14 +1353,6 @@ function topBunnySrc() {
     setTimeout(() => { topBunny = undefined; }, 1900);   // the turn takes 1.8s
   }
   return topBunny;
-}
-// Tap: he spins, and when the turn is done the quiz (Help me pick) opens
-function topBunnySpin(btn) {
-  if (topBunnySpin.busy) return;
-  topBunnySpin.busy = true;
-  topBunny = null;
-  btn.querySelector('img').src = topBunnySrc();
-  setTimeout(() => { topBunnySpin.busy = false; if (current().name === 'menu') go('quiz'); }, 1800);
 }
 function searchOpen() { state.searchOpen = true; render(); setTimeout(() => { const i = $('#menuSearch'); if (i) i.focus(); }, 0); }
 function searchClose() { state.searchOpen = false; state.search = ''; render(); }
@@ -1377,7 +1370,7 @@ function menuScreen() {
   const title = `<div class="mtitle-row"><h1 class="menu-title">Menu</h1>
        <div class="mtitle-end">
          ${L === 'B' && !open ? `<button class="msearch-icon" onclick="searchOpen()" aria-label="Search the menu">${SEARCH_ICON}</button>` : ''}
-         <button class="top-bunny" aria-label="Help me pick a drink" onclick="topBunnySpin(this)"><img src="${topBunnySrc()}" alt=""></button>
+         <button class="top-bunny" aria-label="Help me pick a drink" onclick="go('quiz')"><img src="${topBunnySrc()}" alt=""></button>
        </div></div>`;
   const venue = `<div class="venue"><span>Welcome to <strong>Bitter Bar</strong></span></div>`;
 
