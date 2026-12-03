@@ -1865,13 +1865,13 @@ function quizResults(a) {
     ${quizPickList(a)}
     <button class="q-again" onclick="quizRestart()">Start over</button>`;
 }
-// Quiz drafts (switch at the top of the quiz page; remembered in this browser):
+// Quiz layouts (B is the one in use; A and C are kept for reference, set state.quizLayout to see them):
 //   accordion A: answered questions fold into a one-line summary (tap to change); the open question has big tiles
 //   scroll    B: all three questions stay on the page; answering slides you down to the next; picks at the bottom
 //   chat      C: Bardo asks in chat bubbles, you answer with quick replies; your answers appear as your bubbles
 // "Pictures" can be turned off: answers become plain pills.
 const QUIZ_LAYOUTS = [['accordion', 'A · Fold up'], ['scroll', 'B · One scroll'], ['chat', 'C · Chat']];
-try { state.quizLayout = localStorage.getItem('bardo-quiz-layout') || 'scroll'; state.quizPics = localStorage.getItem('bardo-quiz-pics') !== '0'; } catch (e) {}
+state.quizLayout = 'scroll'; state.quizPics = true;   // chosen: B, all on one scroll, with pictures
 function setQuizLayout(k, pics = state.quizPics) {
   state.quizLayout = k; state.quizPics = pics !== false;
   try { localStorage.setItem('bardo-quiz-layout', k); localStorage.setItem('bardo-quiz-pics', state.quizPics ? '1' : '0'); } catch (e) {}
@@ -1889,7 +1889,6 @@ function quizScreen() {
   const pics = state.quizPics !== false;
 
   if (layout === 'chat') return `
-    ${quizDraftBar()}
     <div class="q-chat">
       ${QUIZ.map((q, n) => n > cur && !done ? '' : `
         <div class="q-bubble q-them" ${n === cur ? 'data-q-current' : ''}>${q.q}</div>
@@ -1902,7 +1901,6 @@ function quizScreen() {
     ${done ? quizResults(z.answers) : ''}`;
 
   if (layout === 'accordion') return `
-    ${quizDraftBar()}
     ${QUIZ.map((q, n) => n === cur ? `
       <section class="q-acc is-open" data-q-current>
         <div class="q-acc-head"><span class="q-num">${n + 1}</span><h3>${q.q}</h3></div>
@@ -1919,7 +1917,6 @@ function quizScreen() {
 
   // B: all on one scroll (the current quiz)
   return `
-    ${quizDraftBar()}
     <span class="muted q-intro">Three quick questions.</span>
     ${QUIZ.map((q, n) => `
       <section class="q-sec ${n === cur ? 'is-current' : ''} ${z.answers[q.key] ? 'is-answered' : ''}" ${n === cur ? 'data-q-current' : ''}>
