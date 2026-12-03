@@ -400,6 +400,10 @@ details summary { color: inherit; }
 .q-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
 .q-pill { display: inline-flex; align-items: center; gap: 2px; border-radius: 999px; background: rgba(0, 0, 0, .2); padding: 2px; }
 .phone .receipt .q-pill button { width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: transparent; color: inherit; font-size: 16px; }
+/* Same pill wherever it sits (e.g. the Any changes? cards), not the outlined card buttons */
+.phone[data-palette] #content .q-pill button { width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: transparent; color: var(--text); font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.phone[data-palette] #content .q-pill button:disabled { opacity: .35; }
+.rr-head .q-pill { flex: none; }
 .q-pill > span { min-width: 18px; text-align: center; font-size: 14px; }
 .q-thumb-line { align-items: center; gap: 12px; }
 .q-thumb { position: relative; flex: none; width: 48px; height: 48px; }
