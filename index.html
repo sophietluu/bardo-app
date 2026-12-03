@@ -542,6 +542,12 @@ details summary { color: inherit; }
 .phone[data-palette] .item-add { background: transparent; border-color: var(--text); color: var(--text); }
 .phone[data-palette] .oi-go { background: var(--accent); color: var(--on-accent); }
 .phone[data-palette] .oi.oi-collapsed { box-shadow: none; }
+.msearch { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px; background: var(--surface); border-radius: var(--radius); color: var(--text-muted); }
+.phone .msearch input[type="search"] { flex: 1; min-width: 0; padding: 12px 0; border: none; background: transparent; color: var(--text); font: inherit; font-size: 16px; outline: none; -webkit-appearance: none; appearance: none; }
+.phone .msearch input::placeholder { color: var(--text-muted); }
+.phone .msearch input::-webkit-search-cancel-button { display: none; }
+.msearch:focus-within { outline: 2px solid var(--text-muted); outline-offset: 0; }
+.phone[data-palette] .msearch-x { width: 32px; height: 32px; padding: 0; background: transparent; color: var(--text); border: none; font-size: 20px; line-height: 1; }
 .phone[data-palette] .oi textarea, .phone[data-palette] input[type="text"], .phone[data-palette] input[type="number"] { border-color: var(--line); color: var(--text); }
 .phone[data-palette] .oi textarea { border: none; outline: none; background: rgba(0, 0, 0, .18); } /* no outline: a darker well instead */
 .phone[data-palette] .oi textarea::placeholder, .phone[data-palette] input::placeholder { color: var(--text-muted); }
@@ -1311,6 +1317,12 @@ function menuScreen() {
     <div class="venue"><span>Welcome to <strong>Bitter Bar</strong></span></div>
     ${last ? reorderCard(last) : orderInput()}
 
+    <div class="msearch">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="menuSearch" type="search" placeholder="Search drinks or ingredients" value="${state.search.replace(/"/g, '&quot;')}"
+        aria-label="Search drinks or ingredients" autocomplete="off" oninput="menuSearch(this.value)">
+      <button class="msearch-x" aria-label="Clear search" onclick="menuSearch(''); const i = $('#menuSearch'); i.value = ''; i.focus()" ${state.search ? '' : 'hidden'}>×</button>
+    </div>
     <div class="chips filters f-switch" role="group" aria-label="Filter the menu">
       ${SPIRIT_FILTERS.map(([v, l]) => `<button aria-pressed="${state.spiritFilter === v}" onclick="state.spiritFilter='${v}'; render()">${l}</button>`).join('')}
     </div>
@@ -1341,11 +1353,16 @@ function reorderCard(last) {
       ${reorderBtn('sameAgain()', n)}
     </div>`;
 }
+function menuSearch(v) {
+  state.search = v;
+  const x = document.querySelector('.msearch-x'); if (x) x.hidden = !v;
+  renderMenuList();
+}
 function renderMenuList() {
   const q = state.search.trim().toLowerCase();
   const list = DRINKS.filter(d => onMenu(d) &&
     (state.spiritFilter === 'any' || (state.spiritFilter === 'spirit' ? canSpirit(d) : canZero(d))) &&
-    (!q || (d.name + ' ' + d.notes.join(' ') + ' ' + d.cat).toLowerCase().includes(q)));
+    (!q || [d.name, ...d.notes, ...(d.ingredients || []), ...d.spirits, d.cat].join(' ').toLowerCase().includes(q)));
   const row = d => `
         <div class="item">
           <button class="item-main" onclick="go('detail',{id:'${d.id}'})">
@@ -1383,7 +1400,7 @@ function renderMenuList() {
       </div>` : '';
   }).join('') : `
     <div class="section">
-      <strong>Nothing matches that.</strong>
+      <strong>${q ? `No drinks with “${state.search.trim()}”.` : 'Nothing matches that.'}</strong>
       <span class="muted">Try another flavor, like “citrus” or “mint”.</span>
       <button onclick="state.search=''; state.spiritFilter='any'; render()">Show everything</button>
     </div>`;
