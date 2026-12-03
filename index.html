@@ -263,7 +263,7 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 /* Gluten, the logo's font: the Menu and Tab titles, the menu's section headings, and the line at the end of the menu */
 .phone .menu-title, .phone .menu-sec { font-family: var(--wordmark); font-weight: 600; letter-spacing: .01em; }
 /* Where you're ordering: a small line under the Menu title */
-.venue { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); margin: -24px 0 10px; }   /* hugs the Menu title, with room before what comes next */
+.venue { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); margin-top: -8px; }
 /* Menu title: first thing in the list, so it scrolls away with the menu */
 .phone h1.menu-title { margin: 8px 0 0; font-size: var(--menu-title-size, 60px); }
 .venue strong { font-weight: 400; color: var(--text); }
@@ -776,32 +776,32 @@ const DRINKS = [
     spirits: ['Zero-proof'], def: 'Zero-proof', garnish: ['Lemon ribbon', 'No garnish'],
     notes: ['lemon', 'elderflower', 'soda'], ingredients: ['lemon', 'elderflower', 'soda'], cat: 'Citrusy', body: 'light' },
   // Classics
-  { id: 'c1', section: 'Classics', name: 'Margarita',        price: 10, spirits: ['Tequila'], def: 'Tequila', garnish: ['Salt rim', 'Half salt', 'No salt'],
+  { id: 'c1', section: 'Classics', name: 'Margarita',        price: 14, spirits: ['Tequila'], def: 'Tequila', garnish: ['Salt rim', 'Half salt', 'No salt'],
     notes: ['tequila', 'lime', 'orange liqueur'], ingredients: ['tequila', 'lime', 'orange liqueur'], cat: 'Citrusy', body: 'light' },
-  { id: 'c2', section: 'Classics', name: 'Mojito',           price: 9, spirits: ['Rum'], def: 'Rum', garnish: ['Mint & lime', 'Extra mint', 'No garnish'],
+  { id: 'c2', section: 'Classics', name: 'Mojito',           price: 13, spirits: ['Rum'], def: 'Rum', garnish: ['Mint & lime', 'Extra mint', 'No garnish'],
     notes: ['rum', 'mint', 'lime', 'soda'], ingredients: ['rum', 'mint', 'lime', 'soda'], cat: 'Herbal', body: 'light' },
-  { id: 'c3', section: 'Classics', name: 'Espresso Martini', price: 12, spirits: ['Vodka'], def: 'Vodka', garnish: ['Coffee beans', 'No garnish'],
+  { id: 'c3', section: 'Classics', name: 'Espresso Martini', price: 15, spirits: ['Vodka'], def: 'Vodka', garnish: ['Coffee beans', 'No garnish'],
     notes: ['vodka', 'espresso', 'coffee liqueur'], ingredients: ['vodka', 'espresso', 'coffee liqueur'], cat: 'Bitter', body: 'rich' },
-  { id: 'c4', section: 'Classics', name: 'Aperol Spritz',    price: 9, spirits: ['Aperol'], def: 'Aperol', garnish: ['Orange slice', 'No garnish'],
+  { id: 'c4', section: 'Classics', name: 'Aperol Spritz',    price: 13, spirits: ['Aperol'], def: 'Aperol', garnish: ['Orange slice', 'No garnish'],
     notes: ['Aperol', 'prosecco', 'soda'], ingredients: ['Aperol', 'prosecco', 'soda'], cat: 'Bitter', body: 'light' },
-  { id: 'c5', section: 'Classics', name: 'Old Fashioned',    price: 11, spirits: ['Bourbon'], def: 'Bourbon', garnish: ['Orange peel', 'Cherry', 'Both'],
+  { id: 'c5', section: 'Classics', name: 'Old Fashioned',    price: 15, spirits: ['Bourbon'], def: 'Bourbon', garnish: ['Orange peel', 'Cherry', 'Both'],
     notes: ['bourbon', 'bitters', 'orange peel'], ingredients: ['bourbon', 'bitters', 'orange peel'], cat: 'Bitter', body: 'rich' },
   // House drinks (spirit optional)
-  { id: 'h1', section: 'House drinks', name: 'Yuzu Spritz',     price: 8, spirits: ['Zero-proof', 'Gin'], def: 'Zero-proof', garnish: ['Citrus wheel', 'No garnish'],
+  { id: 'h1', section: 'House drinks', name: 'Yuzu Spritz',     price: 9, spirits: ['Zero-proof', 'Gin'], def: 'Zero-proof', garnish: ['Citrus wheel', 'No garnish'],
     notes: ['yuzu', 'bitter orange', 'soda'], ingredients: ['yuzu', 'bitter orange', 'soda'], cat: 'Citrusy', body: 'light' },
-  { id: 'h2', section: 'House drinks', name: 'Smoked Cherry',   price: 9, spirits: ['Zero-proof', 'Bourbon'], def: 'Zero-proof', garnish: ['Rosemary sprig', 'No garnish'],
+  { id: 'h2', section: 'House drinks', name: 'Smoked Cherry',   price: 10, spirits: ['Zero-proof', 'Bourbon'], def: 'Zero-proof', garnish: ['Rosemary sprig', 'No garnish'],
     notes: ['cherry', 'smoked rosemary', 'lime', 'big ice cube'], ingredients: ['cherry', 'smoked rosemary', 'lime'], cat: 'Sweet', body: 'rich' },
-  { id: 'h3', section: 'House drinks', name: 'Ginger Tea Sour', price: 8, spirits: ['Zero-proof', 'Whiskey'], def: 'Zero-proof', garnish: ['Candied ginger', 'No garnish'],
+  { id: 'h3', section: 'House drinks', name: 'Ginger Tea Sour', price: 9, spirits: ['Zero-proof', 'Whiskey'], def: 'Zero-proof', garnish: ['Candied ginger', 'No garnish'],
     notes: ['black tea', 'ginger', 'lemon', 'shaken foamy'], ingredients: ['black tea', 'ginger', 'lemon'], cat: 'Citrusy', body: 'rich' },
-  { id: 'h4', section: 'House drinks', name: 'Pink Static',     price: 8, spirits: ['Zero-proof', 'Tequila'], def: 'Zero-proof', garnish: ['Salt rim', 'Half salt', 'No salt'],
+  { id: 'h4', section: 'House drinks', name: 'Pink Static',     price: 9, spirits: ['Zero-proof', 'Tequila'], def: 'Zero-proof', garnish: ['Salt rim', 'Half salt', 'No salt'],
     notes: ['grapefruit', 'hibiscus', 'salted rim', 'soda'], ingredients: ['grapefruit', 'hibiscus', 'salted rim', 'soda'], cat: 'Citrusy', body: 'light' },
-  { id: 'h5', section: 'House drinks', name: 'Cold Brew Tonic', price: 7, spirits: ['Zero-proof', 'Vodka'], def: 'Zero-proof', garnish: ['Orange peel', 'No garnish'],
+  { id: 'h5', section: 'House drinks', name: 'Cold Brew Tonic', price: 8, spirits: ['Zero-proof', 'Vodka'], def: 'Zero-proof', garnish: ['Orange peel', 'No garnish'],
     notes: ['cold brew', 'tonic', 'orange peel'], ingredients: ['cold brew', 'tonic', 'orange peel'], cat: 'Bitter', body: 'light' },
-  { id: 'h6', section: 'House drinks', name: 'Basil Fizz',      price: 8, spirits: ['Zero-proof', 'Gin'], def: 'Zero-proof', garnish: ['Basil & cucumber', 'No garnish'],
+  { id: 'h6', section: 'House drinks', name: 'Basil Fizz',      price: 9, spirits: ['Zero-proof', 'Gin'], def: 'Zero-proof', garnish: ['Basil & cucumber', 'No garnish'],
     notes: ['cucumber', 'basil', 'lime', 'soda'], ingredients: ['cucumber', 'basil', 'lime', 'soda'], cat: 'Herbal', body: 'light' },
-  { id: 'h7', section: 'House drinks', name: 'Coconut Cloud',   price: 9, spirits: ['Zero-proof', 'Rum'], def: 'Zero-proof', garnish: ['Pineapple', 'Coconut rim', 'No garnish'],
+  { id: 'h7', section: 'House drinks', name: 'Coconut Cloud',   price: 10, spirits: ['Zero-proof', 'Rum'], def: 'Zero-proof', garnish: ['Pineapple', 'Coconut rim', 'No garnish'],
     notes: ['pineapple', 'coconut cream', 'lime', 'frozen'], ingredients: ['pineapple', 'coconut cream', 'lime'], cat: 'Sweet', body: 'rich' },
-  { id: 'h8', section: 'House drinks', name: 'Honey Pear Mule', price: 8, spirits: ['Zero-proof', 'Vodka'], def: 'Zero-proof', garnish: ['Pear slice', 'Lime wedge', 'No garnish'],
+  { id: 'h8', section: 'House drinks', name: 'Honey Pear Mule', price: 9, spirits: ['Zero-proof', 'Vodka'], def: 'Zero-proof', garnish: ['Pear slice', 'Lime wedge', 'No garnish'],
     notes: ['pear', 'honey', 'ginger beer'], ingredients: ['pear', 'honey', 'ginger beer'], cat: 'Sweet', body: 'light' },
 ];
 // Off-menu classics: not listed, but you can ask for them in your own words.
@@ -810,10 +810,10 @@ const BAR_STOCK = ['gin', 'zero-proof gin', 'vodka', 'rum', 'tequila', 'bourbon'
   'lime', 'lemon', 'orange', 'mint', 'sugar', 'bitters', 'sweet vermouth', 'prosecco', 'espresso', 'coffee liqueur'];
 const OFF_MENU = [
   { id: 'x1', section: 'Off menu', offMenu: true, name: 'Gin and Tonic', aliases: ['gin and tonic', 'gin & tonic', 'gin n tonic', 'gin tonic', 'g&t', 'g and t'],
-    price: 7, spirits: ['Gin', 'Zero-proof'], def: 'Gin', garnish: ['Lime wheel', 'No garnish'],
+    price: 8, spirits: ['Gin', 'Zero-proof'], def: 'Gin', garnish: ['Lime wheel', 'No garnish'],
     notes: ['gin', 'tonic', 'lime'], ingredients: ['gin', 'tonic water', 'lime'], cat: 'Bitter', body: 'light' },
   { id: 'x2', section: 'Off menu', offMenu: true, name: 'Negroni', aliases: ['negroni'],
-    price: 10, spirits: ['Gin'], def: 'Gin', garnish: ['Orange peel', 'No garnish'],
+    price: 14, spirits: ['Gin'], def: 'Gin', garnish: ['Orange peel', 'No garnish'],
     notes: ['gin', 'campari', 'sweet vermouth'], ingredients: ['gin', 'Campari', 'sweet vermouth'], cat: 'Bitter', body: 'rich' },
 ];
 DRINKS.push(...OFF_MENU);
@@ -833,9 +833,9 @@ function makeFriend(name, items) {
   };
 }
 const FRIENDS = [
-  makeFriend('Rachel', [{ id: 'c1', unit: 10 }, { id: 'h2', unit: 9 }]),
-  makeFriend('Ben',    [{ id: 'c3', unit: 12 }]),
-  makeFriend('Sam',    [{ id: 'h1', unit: 8 }, { id: 'h6', unit: 8 }]),
+  makeFriend('Rachel', [{ id: 'c1', unit: 14 }, { id: 'h2', unit: 10 }]),
+  makeFriend('Ben',    [{ id: 'c3', unit: 15 }]),
+  makeFriend('Sam',    [{ id: 'h1', unit: 9 }, { id: 'h6', unit: 9 }]),
 ];
 
 const state = {
@@ -907,6 +907,11 @@ const coveringTotal = () => state.tab ? sum(state.tab.covering, p => p.total) : 
 const billTotal = () => myTotal() + coveringTotal() + sentTotal();
 const keyOf = i => [i.id, i.spirit, i.double ? 'double' : '', i.sweet || 'Regular', i.garnish || '', i.ice, i.note || '', i.forName || ''].join('|');
 const DOUBLE_PRICE = 4;
+// Spirit-optional drinks are priced as zero-proof; adding the spirit costs this much more.
+// So a mocktail stays cheap and the spirited version lands at a normal cocktail price.
+const SPIRIT_PRICE = 4;
+const spiritAddOn = (d, spirit) => canZero(d) && spirit && spirit !== 'Zero-proof' ? SPIRIT_PRICE : 0;
+const unitPrice = (d, spirit, double) => d.price + spiritAddOn(d, spirit) + (double && spirit !== 'Zero-proof' ? DOUBLE_PRICE : 0);
 const SWEET_LABEL = { Less: 'Less sweet', Regular: 'Regular', More: 'Sweeter' };
 const forLabel = i => i.forName ? ` (for ${i.forName})` : '';
 // One line describing how a drink is made: spirit (double), then only what differs from usual
@@ -982,7 +987,7 @@ function defaultSpirit(d) {
 function addToCart(id, stay = false) {
   const d = drink(id), s = state.sel;
   const double = !!s.double && s.spirit !== 'Zero-proof';
-  const unit = d.price + (double ? DOUBLE_PRICE : 0);
+  const unit = unitPrice(d, s.spirit, double);
   const item = { id, spirit: s.spirit, double, sweet: s.sweet || 'Regular', garnish: s.garnish || d.garnish[0], ice: s.ice,
                  note: s.note || '', forName: '', qty: s.qty, unit };
   item.key = keyOf(item);
@@ -1693,7 +1698,7 @@ function orderInput() {
       <div class="row"><button onclick="oiEdit()">Retype</button><button onclick="oiClose()">Browse the menu</button></div>
     </div>`;
 
-  const unit = r.drink.price + (r.double && r.spirit !== 'Zero-proof' ? DOUBLE_PRICE : 0);
+  const unit = unitPrice(r.drink, r.spirit, r.double);
   const VERDICT = {
     ok: '<span class="ok-check" aria-hidden="true">✓</span>We can make this.',
     nostock: `Not tonight. We’re out of ${r.stock ? r.stock.filter(s => !s.have).map(s => s.item).join(' and ') : ''}.`,
@@ -1966,7 +1971,7 @@ function optGroup(label, key, options) {
 }
 function detailGroups(d) {
   return [
-    !(d.spirits.length === 1 && d.spirits[0] === 'Zero-proof') && { key: 'spirit', label: 'Spirit', options: d.spirits.map(v => ({ v, label: v })) },
+    !(d.spirits.length === 1 && d.spirits[0] === 'Zero-proof') && { key: 'spirit', label: 'Spirit', options: d.spirits.map(v => ({ v, label: spiritAddOn(d, v) ? `${v} +$${spiritAddOn(d, v)}` : v })) },
     { key: 'sweet', label: 'Sweetness', options: ['Less', 'Regular', 'More'].map(v => ({ v, label: SWEET_LABEL[v] })) },
     { key: 'garnish', label: 'Garnish & rim', options: d.garnish.map(v => ({ v, label: v })) },
     { key: 'ice', label: 'Ice', options: [{ v: 'Regular', label: 'Regular' }, { v: 'Light', label: 'Light' }, { v: 'No', label: 'None' }] },
@@ -1983,11 +1988,11 @@ function doubleToggle(sel) {
 }
 function detailScreen(s) {
   const d = drink(s.id), sel = state.sel;
-  const unit = d.price + (sel.double && sel.spirit !== 'Zero-proof' ? DOUBLE_PRICE : 0);
+  const unit = unitPrice(d, sel.spirit, sel.double);
   return `
     ${drinkArt(d.id, 'detail-art', sel)}
     <div class="stack">
-      <div class="row"><h2>${d.name}</h2><span>${priceTag(d.price)}</span></div>
+      <div class="row"><h2>${d.name}</h2><span>${priceTag(unitPrice(d, sel.spirit, false))}</span></div>
       <span class="muted">${d.cat} · ${d.notes.join(' · ')}</span>
     </div>
     ${detailGroups(d).map(g => optGroup(g.label, g.key, g.options) + (g.key === 'spirit' ? doubleToggle(sel) : '')).join('')}
