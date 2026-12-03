@@ -175,6 +175,8 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 .item-main { gap: 20px; }
 .item-photo { width: 72px; height: 72px; border: none; font-size: 0; position: relative; display: block; object-fit: contain; margin-left: -8px; }
 .rc2-item .item-photo { margin-left: 4px; }
+.rc2-art { position: relative; flex: none; display: block; }
+.rc2-art .q-thumb-n { right: -2px; top: 0; }
 /* Featured card: big photo on top, menu-row text below */
 .feat { position: relative; background: var(--cream); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
 .phone .feat-main { display: block; width: 100%; padding: 0; background: none; border: none; text-align: left; color: inherit; border-radius: 0; }
@@ -1482,14 +1484,16 @@ function menuScreen() {
 // The line underneath says how you had it, so you know exactly what you'll get again.
 function reorderCard(last) {
   const items = ownItems(last), n = names(items), price = money(sum(items, i => i.qty * i.unit));
-  const sub = items.length === 1 ? mods({ ...items[0], forName: '' }) : `${itemCount(items)} drinks, same as last time`;
+  // One drink: how you had it. A round: the drink names carry the numbers (Margarita ×2, Mojito),
+  // and the picture gets the same count badge as the cart.
+  const count = itemCount(items);
   return `
     <div class="item rc2-item">
       <div class="item-main" style="cursor:default">
-        ${drinkArt(items[0].id, 'item-photo', items[0])}
+        <span class="rc2-art">${drinkArt(items[0].id, 'item-photo', items[0])}${count > 1 ? `<span class="q-thumb-n">${count}</span>` : ''}</span>
         <div class="item-text">
           <div class="item-title"><span>${n}</span><span>${price}</span></div>
-          <span class="muted">${sub}</span>
+          ${items.length === 1 ? `<span class="muted">${mods({ ...items[0], forName: '' })}</span>` : ''}
         </div>
       </div>
       ${reorderBtn('sameAgain()', n)}
