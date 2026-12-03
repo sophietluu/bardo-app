@@ -281,6 +281,11 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
   html { background: linear-gradient(var(--page-top, #3b2e33) 50%, var(--page-bottom, #231a1e) 50%); overscroll-behavior: none; }
   body { padding: 0; display: block; background: transparent; overscroll-behavior: none; position: fixed; inset: 0; overflow: hidden; }
   .phone { width: 100vw; height: 100vh; height: 100dvh; border: none; }
+  /* Menu: the Tab bar's dark runs to the very bottom edge, into the rounded corners and under the home indicator.
+     The phone's own background is dark in its lower half (the list covers the rest with plum). */
+  .phone[data-palette].on-menu { background: linear-gradient(var(--bg) 50%, var(--bar-bg) 50%); }
+  .phone[data-palette].on-menu #content { background: var(--bg); }
+  .phone[data-palette].on-menu #homebar { min-height: max(env(safe-area-inset-bottom), 8px); }
   .phone input, .phone textarea { font-size: 16px; }   /* 16px or more: iOS doesn't zoom in on tap */
 }
 
