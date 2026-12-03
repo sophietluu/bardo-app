@@ -2725,6 +2725,9 @@ const SCENES = [
   { k: 'addedcard', name: '"Drink added" card showing', note: 'Second drink just added' },
   { k: 'quiz',    name: '"Not sure what you want?" quiz', note: 'Question 1 of 3' },
   { k: 'quiz3',   name: 'Quiz, two answered', note: 'Question 3 open' },
+  { k: 'round',   name: 'Reorder a round', note: 'Overview, one drink changed' },
+  { k: 'search',  name: 'Menu search', note: '"lime"' },
+  { k: 'tell',    name: 'Tell the bartender', note: 'Its own page' },
   { k: 'quizdone', name: 'Quiz results', note: 'All three answered, 3 picks' },
   { k: 'typed',   name: 'Typed order', note: '"Gin and tonic, extra lime": off menu, checked by the bar' },
 ];
@@ -2787,6 +2790,9 @@ function runScene(k) {
   if (k === 'addedcard') { add('c1'); render(); go('detail', { id: 'c2' }); addToCart('c2'); clearTimeout(addNote.t); }
   if (k === 'added')   { add('c1'); render(); go('detail', { id: 'c2' }); }
   if (k === 'quiz3')   { go('quiz'); quizAnswer('spirit', 'any'); quizAnswer('flavor', 'Sweet'); }
+  if (k === 'round')   { add('h7', { qty: 2 }); add('c2', { garnish: 'Extra mint' }); const o = send(); o.status = 'ready'; o.closed = true; navRoot('menu'); sameAgain(); rrAdjust(1, 'sweet', 'less'); }
+  if (k === 'search')  { navRoot('menu'); menuSearch('lime'); const i = $('#menuSearch'); if (i) i.value = 'lime'; }
+  if (k === 'tell')    { oiOpen(); }
 }
 {
   const m = location.hash.match(/scene=(\w+)/);
