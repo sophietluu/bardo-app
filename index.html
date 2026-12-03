@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#4a3940">
+<meta name="theme-color" content="#3b2e33">
 <title>Bardo Prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -276,7 +276,7 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
   html, body { height: 100%; }
   /* Pin the page so iOS doesn't rubber-band it; only the menu list scrolls and bounces.
      If the page does bounce, the top shows plum and the bottom shows the Tab bar's dark color. */
-  html { background: linear-gradient(var(--page-top, #4a3940) 50%, var(--page-bottom, #2e2227) 50%); overscroll-behavior: none; }
+  html { background: linear-gradient(var(--page-top, #3b2e33) 50%, var(--page-bottom, #231a1e) 50%); overscroll-behavior: none; }
   body { padding: 0; display: block; background: transparent; overscroll-behavior: none; position: fixed; inset: 0; overflow: hidden; }
   .phone { width: 100vw; height: 100vh; height: 100dvh; border: none; }
   .phone input, .phone textarea { font-size: 16px; }   /* 16px or more: iOS doesn't zoom in on tap */
@@ -443,7 +443,7 @@ details summary { color: inherit; }
 .phone[data-palette] #content .q-back { align-self: flex-start; background: none; border: none; color: var(--text-muted); padding: 4px 0; }
 
 .ic-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-.devpanel .icp { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; font-size: 10px; background: #4a3940; color: #f8eed7; }
+.devpanel .icp { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; font-size: 10px; background: #3b2e33; color: #f8eed7; }
 .devpanel .icp svg { width: 30px; height: 30px; }
 .devpanel .icp[aria-pressed="true"] { outline: 2px solid var(--ink); }
 
@@ -524,7 +524,7 @@ details summary { color: inherit; }
    lime #aaa15f, outline charcoal #2b2824, plus the brand purple #68535c.
    ============================================================ */
 .phone[data-palette="ember"] {   /* A: your purple as the cards, on a deeper plum, rust for actions */
-  --bg: #4a3940; --surface: #68535c; --surface-2: #7a6570; --bar-bg: #2e2227;
+  --bg: #3b2e33; --surface: #68535c; --surface-2: #7a6570; --bar-bg: #231a1e;
   --text: #f8eed7; --text-muted: rgba(248, 238, 215, .74); --line: rgba(248, 238, 215, .5);
   --accent: #bc431a; --on-accent: #f8eed7; --select: #f8eed7; --on-select: #3a2c32;
 }
@@ -2512,13 +2512,13 @@ render();
 // A panel beside the phone with a darkness slider for each brand color, plus one that moves all the plums together.
 // Text and drink art stay as they are. Settings are saved on this device. On a phone, the "Colors" button opens it.
 const CP_COLORS = [
-  { key: '--bg',        name: 'Background',  hex: '#4a3940' },
+  { key: '--bg',        name: 'Background',  hex: '#3b2e33' },
   { key: '--surface',   name: 'Cards',       hex: '#68535c' },
   { key: '--surface-2', name: 'Raised tiles', hex: '#7a6570' },
-  { key: '--bar-bg',    name: 'Tab bar',     hex: '#2e2227' },
+  { key: '--bar-bg',    name: 'Tab bar',     hex: '#231a1e' },
   { key: '--accent',    name: 'Rust buttons', hex: '#bc431a', own: true },   // not moved by "All plums"
 ];
-const CP_KEY = 'bardo-colors';
+const CP_KEY = 'bardo-colors-v2';   // v2: new default plums, so old slider positions don't stack on top
 const cp = { all: 0, each: {} };
 function cpMix(hex, amt) {               // amt > 0 toward black, < 0 toward white (−1..1)
   const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
