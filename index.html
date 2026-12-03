@@ -663,10 +663,18 @@ details summary { color: inherit; }
 .cp-actions { display: flex; gap: 8px; }
 .cpanel button { font: inherit; font-size: 12px; color: #f8eed7; background: transparent; border: 1px solid rgba(248,238,215,.5); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
 .cpanel .cp-x { border: none; font-size: 18px; padding: 0 4px; line-height: 1; display: none; }
+/* Desktop: pinned in the empty space left of the phone, so it never pushes the phone around */
+@media (min-width: 960px) {
+  .cpanel { position: fixed; top: 24px; left: 24px; max-height: calc(100vh - 48px); overflow: auto; }
+}
+/* Phone: a small "Colors" button top right opens the panel over the top half of the screen */
+.cp-pill { display: none; }
 @media (max-width: 500px) {
   .cpanel { display: none; }
-  .cpanel.on-phone { display: flex; position: fixed; z-index: 1000; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 8px; right: 8px; width: auto; max-height: 48dvh; overflow: auto; }
+  .cpanel.open { display: flex; position: fixed; z-index: 1000; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 8px; right: 8px; width: auto; max-height: 48dvh; overflow: auto; }
   .cpanel .cp-x { display: block; }
+  .cp-pill { display: block; position: fixed; z-index: 999; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 10px; font: 12px 'Alata', system-ui, sans-serif;
+    color: #f8eed7; background: rgba(29, 21, 24, .85); border: 1px solid rgba(248,238,215,.4); border-radius: 999px; padding: 6px 12px; }
 }
 </style>
 </head>
@@ -2502,7 +2510,7 @@ render();
 
 // PROTOTYPE CONTROLS: COLORS ------------------------------------
 // A panel beside the phone with a darkness slider for each brand color, plus one that moves all the plums together.
-// Text and drink art stay as they are. Settings are saved on this device. On a phone, open with ?tune to see it.
+// Text and drink art stay as they are. Settings are saved on this device. On a phone, the "Colors" button opens it.
 const CP_COLORS = [
   { key: '--bg',        name: 'Background',  hex: '#4a3940' },
   { key: '--surface',   name: 'Cards',       hex: '#68535c' },
@@ -2551,10 +2559,10 @@ function cpCopy(btn) {
   const range = (id, val, label) => `<input id="${id}" type="range" min="-40" max="60" step="1" value="${val}" aria-label="${label}">
       <div class="cp-ends"><span>Lighter</span><span>Darker</span></div>`;
   const el = document.createElement('aside');
-  el.className = 'cpanel' + (new URLSearchParams(location.search).has('tune') ? ' on-phone' : '');
+  el.className = 'cpanel' + (new URLSearchParams(location.search).has('tune') ? ' open' : '');
   el.setAttribute('aria-label', 'Prototype controls');
   el.innerHTML = `
-    <h2>Prototype controls <button class="cp-x" aria-label="Hide controls" onclick="this.closest('.cpanel').remove()">×</button></h2>
+    <h2>Prototype controls <button class="cp-x" aria-label="Hide controls" onclick="this.closest('.cpanel').classList.remove('open')">×</button></h2>
     <p class="cp-note">Drag to make the app's colors darker or lighter. Saved on this device.</p>
     <div class="cp-group">
       <div class="cp-head"><span class="cp-name"><strong>All plums</strong></span><span class="cp-hex" id="cpAllVal"></span></div>
@@ -2567,6 +2575,10 @@ function cpCopy(btn) {
     </div>`).join('')}
     <div class="cp-actions"><button onclick="cpReset()">Reset</button><button onclick="cpCopy(this)">Copy colors</button></div>`;
   document.body.appendChild(el);
+  const pill = document.createElement('button');
+  pill.className = 'cp-pill'; pill.textContent = 'Colors'; pill.setAttribute('aria-label', 'Open color controls');
+  pill.onclick = () => el.classList.toggle('open');
+  document.body.appendChild(pill);
   el.querySelector('#cpAll').addEventListener('input', e => { cp.all = +e.target.value; cpApply(); });
   for (const c of CP_COLORS) el.querySelector('#cp' + CSS.escape(c.key)).addEventListener('input', e => { cp.each[c.key] = +e.target.value; cpApply(); });
   cpApply();
