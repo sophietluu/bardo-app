@@ -29,6 +29,8 @@ h1, h2, h3, p { margin: 0; }
    16 pt side margins throughout */
 :root { --side: 16px; --status: 44px; --nav: 53px; --bar: 56px; --home: 34px; }
 .phone { width: 375px; height: 812px; border: 1px solid; position: relative; display: flex; flex-direction: column; overflow: hidden; }
+.phone.on-menu #statusbar { height: 0; }
+.phone.on-menu #content { padding-top: calc(12px + var(--status)); }
 #statusbar { flex: none; height: var(--status); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--side); font-size: 14px; }
 #topbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 var(--side); border-bottom: 1px solid; height: var(--nav); }
 #topbar .title { flex: 1; text-align: center; }
@@ -2461,6 +2463,8 @@ function render() {
   // Top bar: Back + title on inner screens. The menu has none: its "Menu" heading sticks instead,
   // and the logo scrolls away with the content.
   $('#topbar').hidden = s.name === 'menu';
+  // On the menu nothing is pinned at the top: the list runs up under the phone's status bar
+  document.querySelector('.phone').classList.toggle('on-menu', s.name === 'menu');
   $('#topbar').innerHTML = s.name === 'menu' ? '' : `
     <button onclick="back()">‹ Back</button>
     <span class="title ${['tab', 'reorderReview', 'reorderItem'].includes(s.name) ? 'menu-title' : ''}">${TITLES[s.name]}</span>
