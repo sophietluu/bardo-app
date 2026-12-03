@@ -475,6 +475,36 @@ details summary { color: inherit; }
 .alc-proto > span { color: var(--text-muted); margin-right: 2px; }
 .phone[data-palette] .alc-proto button { padding: 5px 9px; font-size: 12px; border-radius: 999px; background: transparent; border: 1px solid var(--line); }
 .phone[data-palette] .alc-proto button[aria-pressed="true"] { background: var(--select); color: var(--on-select); }
+/* Quiz drafts: no pictures (plain pills) */
+.q-nopics { display: flex !important; flex-wrap: wrap; gap: 8px; }
+.phone[data-palette] #content .q-nopics .q-tile { min-height: 0; padding: 10px 16px; border-radius: 999px; flex: 0 1 auto; font-size: 15px; }
+/* A: fold up as you go */
+.q-acc { display: flex; flex-direction: column; gap: 12px; }
+.q-acc-head { display: flex; align-items: center; gap: 10px; }
+.q-acc-head h3 { font-size: 19px; margin: 0; }
+.q-acc.is-open { padding: 14px; background: rgba(0, 0, 0, .12); }
+.phone[data-palette] #content .q-acc.is-done { flex-direction: row; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; background: var(--surface); border: none; color: var(--text); text-align: left; }
+.q-acc.is-done .q-num { background: var(--accent); color: var(--on-accent); }
+.q-acc-sum { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 16px; }
+.q-acc-sum .muted { font-size: 12px; }
+.q-acc-ico img { width: 30px; height: 30px; display: block; }
+.q-acc-edit { font-size: 12px; color: var(--text-muted); text-decoration: underline; }
+.q-acc.is-next { flex-direction: row; align-items: center; gap: 10px; padding: 4px 14px; opacity: .6; }
+.q-big { grid-template-columns: 1fr 1fr; gap: 10px; }
+.phone[data-palette] #content .q-big .q-tile { min-height: 120px; }
+.q-big .q-ico img { width: 64px; height: 64px; }
+/* C: chat with Bardo */
+.q-chat { display: flex; flex-direction: column; gap: 10px; }
+.q-bubble { max-width: 80%; padding: 10px 14px; border-radius: 18px; font-size: 16px; line-height: 1.3; }
+.q-them { align-self: flex-start; background: var(--surface); border-bottom-left-radius: 4px; }
+.phone[data-palette] #content .q-me { align-self: flex-end; display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--on-accent); border: none; border-bottom-right-radius: 4px; }
+.q-me-ico img { width: 22px; height: 22px; display: block; }
+.q-replies { align-self: flex-end; width: 100%; }
+.q-chip { display: flex !important; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.phone[data-palette] #content .q-chip .q-tile { flex-direction: row; min-height: 0; padding: 8px 14px 8px 10px; border-radius: 999px; gap: 6px; font-size: 15px;
+  background: transparent; border: 1.5px solid var(--accent); box-shadow: none; }
+.q-chip .q-ico { width: 24px; height: 24px; }
+.q-chip .q-ico img { width: 24px; height: 24px; display: block; }
 .phone[data-palette] #content .q-again { align-self: center; background: none; border: none; color: var(--text-muted); text-decoration: underline; }
 .q-intro { font-size: 15px; }
 .devpanel .ql[aria-pressed="true"], .devpanel .scene[aria-pressed="true"] { outline: 1.5px solid var(--ink); }
@@ -1746,10 +1776,12 @@ const QUIZ_ICON_FILES = {
   body: { light: 'assets/icons/quiz/light-and-refreshing.svg', rich: 'assets/icons/quiz/rich-and-smooth.svg', any: 'assets/icons/quiz/surprise-me.svg' },
 };
 const quizLabel = (q, v) => (q.options.find(o => o[0] === v) || [])[1];
-function quizOptions(q, z) {
-  return `<div class="q-tiles q-compact ${q.options.length === 3 ? 'q-three' : ''}">
+const quizIcon = (k, v) => `<img src="${QUIZ_ICON_FILES[k][v].replace(/\.svg$/, '.png')}" alt="">`;
+function quizOptions(q, z, size = 'compact') {
+  const pics = state.quizPics !== false;
+  return `<div class="q-tiles q-${size} ${pics ? '' : 'q-nopics'} ${q.options.length === 3 ? 'q-three' : ''}">
     ${q.options.map(([v, l]) => `<button class="q-tile" aria-pressed="${z.answers[q.key] === v}" onclick="quizAnswer('${q.key}','${v}')">
-      <span class="q-ico"><img src="${QUIZ_ICON_FILES[q.key][v].replace(/\.svg$/, '.png')}" alt=""></span><span class="q-label">${l}</span></button>`).join('')}
+      ${pics ? `<span class="q-ico">${quizIcon(q.key, v)}</span>` : ''}<span class="q-label">${l}</span></button>`).join('')}
   </div>`;
 }
 // When someone picks "Either is fine", each pick says whether it has alcohol. Prototype: four ways to show it.
@@ -1792,41 +1824,68 @@ function quizResults(a) {
     ${quizPickList(a)}
     <button class="q-again" onclick="quizRestart()">Start over</button>`;
 }
+// Quiz drafts (switch at the top of the quiz page; remembered in this browser):
+//   accordion A: answered questions fold into a one-line summary (tap to change); the open question has big tiles
+//   scroll    B: all three questions stay on the page; answering slides you down to the next; picks at the bottom
+//   chat      C: Bardo asks in chat bubbles, you answer with quick replies; your answers appear as your bubbles
+// "Pictures" can be turned off: answers become plain pills.
+const QUIZ_LAYOUTS = [['accordion', 'A · Fold up'], ['scroll', 'B · One scroll'], ['chat', 'C · Chat']];
+try { state.quizLayout = localStorage.getItem('bardo-quiz-layout') || 'scroll'; state.quizPics = localStorage.getItem('bardo-quiz-pics') !== '0'; } catch (e) {}
+function setQuizLayout(k, pics = state.quizPics) {
+  state.quizLayout = k; state.quizPics = pics !== false;
+  try { localStorage.setItem('bardo-quiz-layout', k); localStorage.setItem('bardo-quiz-pics', state.quizPics ? '1' : '0'); } catch (e) {}
+  render();
+}
+function quizDraftBar() {
+  const L = state.quizLayout || 'scroll', pics = state.quizPics !== false;
+  return `<div class="alc-proto" role="group" aria-label="Quiz drafts (prototype)">
+    <span>Draft</span>${QUIZ_LAYOUTS.map(([k, l]) => `<button aria-pressed="${L === k}" onclick="setQuizLayout('${k}')">${l}</button>`).join('')}
+    <button aria-pressed="${pics}" onclick="setQuizLayout('${L}', ${!pics})">Pictures ${pics ? 'on' : 'off'}</button>
+  </div>`;
+}
 function quizScreen() {
-  const z = state.quiz, cur = quizCurrent(z), done = cur === QUIZ.length, intro = 'Three quick questions.';
+  const z = state.quiz, cur = quizCurrent(z), done = cur === QUIZ.length, layout = state.quizLayout || 'scroll';
+  const pics = state.quizPics !== false;
+
+  if (layout === 'chat') return `
+    ${quizDraftBar()}
+    <div class="q-chat">
+      ${QUIZ.map((q, n) => n > cur && !done ? '' : `
+        <div class="q-bubble q-them" ${n === cur ? 'data-q-current' : ''}>${q.q}</div>
+        ${z.answers[q.key] && n !== cur
+          ? `<button class="q-bubble q-me" onclick="quizEdit(${n})" aria-label="Change: ${quizLabel(q, z.answers[q.key])}">
+              ${pics ? `<span class="q-me-ico">${quizIcon(q.key, z.answers[q.key])}</span>` : ''}${quizLabel(q, z.answers[q.key])}</button>`
+          : n === cur ? `<div class="q-replies">${quizOptions(q, z, 'chip')}</div>` : ''}`).join('')}
+      ${done ? `<div class="q-bubble q-them">Here's what I'd try.</div>` : ''}
+    </div>
+    ${done ? quizResults(z.answers) : ''}`;
+
+  if (layout === 'accordion') return `
+    ${quizDraftBar()}
+    ${QUIZ.map((q, n) => n === cur ? `
+      <section class="q-acc is-open" data-q-current>
+        <div class="q-acc-head"><span class="q-num">${n + 1}</span><h3>${q.q}</h3></div>
+        ${quizOptions(q, z, 'big')}
+      </section>` : z.answers[q.key] ? `
+      <button class="q-acc is-done" onclick="quizEdit(${n})">
+        <span class="q-num">✓</span>
+        <span class="q-acc-sum"><span class="muted">${q.q}</span><span>${quizLabel(q, z.answers[q.key])}</span></span>
+        ${pics ? `<span class="q-acc-ico">${quizIcon(q.key, z.answers[q.key])}</span>` : ''}
+        <span class="q-acc-edit" aria-hidden="true">Change</span>
+      </button>` : `
+      <div class="q-acc is-next"><span class="q-num">${n + 1}</span><span class="muted">${q.q}</span></div>`).join('')}
+    ${done ? quizResults(z.answers) : ''}`;
+
+  // B: all on one scroll (the current quiz)
   return `
-    <span class="muted q-intro">${intro}</span>
+    ${quizDraftBar()}
+    <span class="muted q-intro">Three quick questions.</span>
     ${QUIZ.map((q, n) => `
       <section class="q-sec ${n === cur ? 'is-current' : ''} ${z.answers[q.key] ? 'is-answered' : ''}" ${n === cur ? 'data-q-current' : ''}>
         <div class="q-sec-head"><span class="q-num">${n + 1}</span><h3>${q.q}</h3></div>
-        ${quizOptions(q, z)}
+        ${quizOptions(q, z, 'compact')}
       </section>`).join('')}
     ${done ? quizResults(z.answers) : `<div class="q-picks-wait muted">Your 3 picks show up here.</div>`}`;
-}
-
-function quizPickRow(d, a) {
-  const show = a.spirit === 'any', st = state.alcStyle || 'A', info = alcInfo(d, a);
-  return `
-        <div class="item">
-          <button class="item-main" onclick="go('detail',{id:'${d.id}', spirit:'${pickSpirit(d, a)}'})">
-            <span class="alc-art">${drinkArt(d.id, 'item-photo')}${show && st === 'B' ? alcBadge(info) : ''}</span>
-            <div class="item-text">
-              <div class="item-title"><strong>${d.name}${show && st === 'A' ? alcTag(info) : ''}</strong><span>$${d.price}</span></div>
-              <span class="muted">${d.notes.join(' · ')}</span>
-              ${show && st === 'C' ? alcLine(info) : ''}
-            </div>
-          </button>
-          <button class="item-add" onclick="go('detail',{id:'${d.id}', spirit:'${pickSpirit(d, a)}'})" aria-label="Customize and add ${d.name}">+</button>
-        </div>`;
-}
-function quizPickList(a) {
-  const picks = quizPicks(a);
-  if (a.spirit === 'any' && (state.alcStyle || 'A') === 'D') {
-    const zero = picks.filter(d => alcInfo(d, a).zero), spirit = picks.filter(d => !alcInfo(d, a).zero);
-    const group = (title, list) => list.length ? `<div class="alc-group"><h3 class="alc-head">${title}</h3><div class="list">${list.map(d => quizPickRow(d, a)).join('')}</div></div>` : '';
-    return group('No alcohol', zero) + group('With alcohol', spirit);
-  }
-  return `<div class="list">${picks.map(d => quizPickRow(d, a)).join('')}</div>`;
 }
 
 // 2. DRINK DETAIL -----------------------------------------------
