@@ -1121,7 +1121,7 @@ function sameAgain(orderId) {
 function sameAgainItem(key) {
   const o = [...state.orders].reverse().find(x => x.items.some(i => i.key === key));
   const it = o.items.find(i => i.key === key);
-  openReorderReview(o, [{ ...it, forName: '' }], false);
+  openReorderReview(o, [{ ...it, qty: 1, forName: '' }], false);   // from the Tab: always one of that drink to start
 }
 
 const SAME = 'same';
