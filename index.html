@@ -352,18 +352,10 @@ details summary { color: inherit; }
 .phone .receipt .stepper button { background: transparent; border: 1px solid var(--line, var(--ink)); color: inherit; }
 /* The perforation: one dashed line */
 .rc-perf { height: 0; margin: 0 12px; border-top: 2px dashed var(--line, var(--ink)); }
-/* The stub you pull off */
-.rc-stub { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 16px 16px;
-  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
-  transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
-.rc-stub.dragging { transition: none; cursor: grabbing; }
-.rc-grip { width: 36px; height: 4px; border-radius: 2px; background: var(--line, var(--ink)); }
-.rc-stub-text { font-size: 16px; }
-.rc-stub.torn { transition: transform .45s ease-in, opacity .45s ease-in; transform: translateY(260px) rotate(10deg) !important; opacity: 0; }
+/* Below the dashed line: one rust button sends the order */
+.rc-stub { display: flex; flex-direction: column; padding: 12px 16px 16px; }
+.rc-stub .full { width: 100%; }
 .rc-after { text-align: center; font-size: 12px; }
-/* The sheet turns rust as you pull the stub, fully rust once it tears */
-.phone[data-palette] #drawer div.sheet { --tear: 0; background: color-mix(in srgb, var(--accent) calc(var(--tear) * 100%), var(--bg)); transition: background-color .25s; }
-.phone[data-palette] #drawer div.sheet.tearing { transition: none; }
 
 /* Tip on the Tab: segmented % with the dollar amount, a big custom field, then the totals */
 .tip-card { gap: 12px; }
@@ -1879,10 +1871,8 @@ function cartScreen() {
         <div class="row rc-total"><span>Total</span><strong>${money(cartTotal())}</strong></div>
       </div>
       <div class="rc-perf" aria-hidden="true"></div>
-      <div class="rc-stub" id="rcStub" role="button" tabindex="0" aria-label="Send to bar, ${money(cartTotal())}"
-        onpointerdown="tearStart(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tearFinish()}">
-        <span class="rc-grip" aria-hidden="true"></span>
-        <span class="rc-stub-text">Pull down to send</span>
+      <div class="rc-stub">
+        <button class="full" onclick="this.disabled = true; placeCartOrder()">Send to bar · ${money(cartTotal())}</button>
       </div>
     </div>
     <button onclick="closeDrawer()">+ Add something else</button>
@@ -1902,43 +1892,6 @@ function cartLine(i) {
         <span class="q-pill"><button onclick="changeQty('${k}',-1)" aria-label="Fewer ${d.name}">−</button><span>${i.qty}</span><button onclick="changeQty('${k}',1)" aria-label="More ${d.name}">+</button></span></div>
     </div>`;
 }
-// Tear-to-send: pull the stub straight down past the dashed line to send the order.
-// Letting go early springs it back. Enter/Space on the stub also sends it (keyboard).
-let tear = null;
-function tearStart(e) {
-  const stub = $('#rcStub'); if (!stub) return;
-  e.preventDefault();
-  tear = { y: e.clientY, p: 0 };
-  stub.classList.add('dragging');
-  stub.closest('.sheet')?.classList.add('tearing');
-  window.addEventListener('pointermove', tearMove);
-  window.addEventListener('pointerup', tearEnd, { once: true });
-  window.addEventListener('pointercancel', tearEnd, { once: true });
-}
-function tearMove(e) {
-  if (!tear) return;
-  const dy = Math.max(0, e.clientY - tear.y);
-  tear.p = Math.min(1, dy / 110);
-  $('#rcStub').style.transform = `translateY(${Math.min(dy, 140) * 0.85}px) rotate(${tear.p * 2}deg)`;
-  $('#rcStub').closest('.sheet')?.style.setProperty('--tear', tear.p);
-}
-function tearEnd() {
-  window.removeEventListener('pointermove', tearMove);
-  const t = tear; tear = null;
-  const stub = $('#rcStub'); if (!stub || !t) return;
-  stub.classList.remove('dragging');
-  stub.closest('.sheet')?.classList.remove('tearing');
-  if (t.p >= 0.98) return tearFinish();
-  stub.style.transform = '';   // spring back
-  stub.closest('.sheet')?.style.setProperty('--tear', 0);
-}
-function tearFinish() {
-  const stub = $('#rcStub'); if (!stub || stub.classList.contains('torn')) return;
-  stub.classList.add('torn');
-  stub.closest('.sheet')?.style.setProperty('--tear', 1);
-  setTimeout(placeCartOrder, 420);
-}
-
 // 4. ORDER STATUS -----------------------------------------------
 // Received → Making it → Ready as a line that fills in; used by the tracker bar and the status screen (big)
 function timeline(status, big = false) {
