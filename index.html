@@ -469,6 +469,11 @@ details summary { color: inherit; }
 .phone[data-palette] #content .tab-row-btn { width: 100%; padding: 4px 0; background: none; border: none; box-shadow: none; color: inherit; text-align: left; font: inherit; border-radius: 8px; }
 .phone[data-palette] #content .tab-row-btn:active { background: rgba(0, 0, 0, .12); }
 .rr-head { display: flex; align-items: center; gap: 12px; }
+.rr-list { gap: 0; padding: 4px 14px; }
+.rr-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; }
+.rr-row + .rr-row { border-top: 1px solid rgba(248, 238, 215, .14); }
+.rr-row.is-skipped .tab-art { opacity: .4; }
+.rr-changed { align-self: flex-start; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: var(--on-accent); margin-top: 2px; }
 .rr-item.is-skipped .tab-art { opacity: .4; }
 .tab-row-go { flex: none; width: 12px; color: var(--text-muted); font-size: 18px; text-align: right; }
 /* Alcohol indicator on quiz picks (when "Either is fine") */
@@ -1359,7 +1364,7 @@ function pay() {
 const TITLES = {
   detail: '', tell: '', cart: 'Your order', status: '', ready: 'Ready',
   tab: 'Tab', paid: 'Paid',
-  scan: 'Scan a code', member: 'Party', quiz: 'Find a drink', reorderReview: 'Reorder', scanned: 'Friend found',
+  scan: 'Scan a code', member: 'Party', quiz: 'Find a drink', reorderReview: 'Reorder', reorderItem: 'Reorder', scanned: 'Friend found',
 };
 
 // 1. HOME / MENU ------------------------------------------------
@@ -2082,10 +2087,62 @@ function readyScreen(s) {
 }
 
 // 7a. SAME AGAIN: adjust the drink before reordering --------------
+const rrMin = () => state.rr.items.length > 1 ? 0 : 1;
+const rrQtyPill = (it, i) => `<span class="q-pill" onclick="event.stopPropagation()"><button onclick="rrQty(${i},-1)" aria-label="Fewer ${drink(it.id).name}" ${it.qty <= rrMin() ? 'disabled' : ''}>−</button><span>${it.qty}</span><button onclick="rrQty(${i},1)" aria-label="More ${drink(it.id).name}">+</button></span>`;
+const rrItemChanged = i => Object.values(state.rr.adj[i]).some(v => v !== SAME);
+function rrSubmitBtn(finals) {
+  const total = sum(finals, i => i.qty * i.unit);
+  return `<button class="full" onclick="rrConfirm()" ${finals.every(f => f.qty === 0) ? 'disabled' : ''}>${rrChanged() ? 'Reorder with changes' : 'Reorder the same'} · ${priceTag(total)}</button>`;
+}
+
+// 3 or more drinks: an overview first. Each drink is a row (picture, how it'll be made, quantity);
+// tap one to give it feedback on its own page, or scroll down and send the lot as is.
+function reorderOverview(rr, finals) {
+  return `
+    <div class="stack">
+      <h2>Any changes?</h2>
+      <span class="muted">Tap a drink to change it, or send them all as they were.</span>
+    </div>
+    <div class="section rr-list">
+      ${rr.items.map((it, i) => `
+        <div class="rr-row ${it.qty === 0 ? 'is-skipped' : ''}" role="button" tabindex="0" onclick="go('reorderItem',{i:${i}})"
+             onkeydown="if(event.key==='Enter'){go('reorderItem',{i:${i}})}" aria-label="Change ${drink(it.id).name}">
+          ${drinkArt(it.id, 'tab-art', finals[i])}
+          <div class="stack" style="gap:2px;flex:1;min-width:0">
+            <strong>${drink(it.id).name}</strong>
+            <span class="muted">${it.qty === 0 ? 'Not this time' : mods(finals[i])}</span>
+            ${rrItemChanged(i) && it.qty ? '<span class="rr-changed">Changed</span>' : ''}
+          </div>
+          ${rrQtyPill(it, i)}
+          <span class="tab-row-go" aria-hidden="true">›</span>
+        </div>`).join('')}
+    </div>
+    ${rrSubmitBtn(finals)}
+    <button onclick="back()">Cancel</button>`;
+}
+// One drink from a big order, on its own page
+function reorderItemScreen(s) {
+  const rr = state.rr, i = s.i, it = rr.items[i], f = adjusted(i);
+  return `
+    <div class="section rr-item ${it.qty === 0 ? 'is-skipped' : ''}">
+      <div class="rr-head">
+        ${drinkArt(it.id, 'tab-art', f)}
+        <div class="stack" style="gap:2px;flex:1;min-width:0">
+          <strong>${drink(it.id).name}</strong>
+          <span class="muted">${it.qty === 0 ? 'Not this time' : mods(f)}</span>
+        </div>
+        ${rrQtyPill(it, i)}
+      </div>
+      ${it.qty === 0 ? '' : adjustControls(i)}
+    </div>
+    <button class="full" onclick="back()">Done</button>`;
+}
+
 function reorderReviewScreen() {
   const rr = state.rr;
   const finals = rr.items.map((_, i) => adjusted(i));
   const total = sum(finals, i => i.qty * i.unit);
+  if (rr.items.length >= 3) return reorderOverview(rr, finals);
   return `
     <div class="stack">
       <h2>Any changes?</h2>
@@ -2099,12 +2156,12 @@ function reorderReviewScreen() {
             <strong>${drink(it.id).name}</strong>
             <span class="muted">${it.qty === 0 ? 'Not this time' : mods(finals[i])}</span>
           </div>
-          <span class="q-pill"><button onclick="rrQty(${i},-1)" aria-label="Fewer ${drink(it.id).name}" ${it.qty <= (rr.items.length > 1 ? 0 : 1) ? 'disabled' : ''}>−</button><span>${it.qty}</span><button onclick="rrQty(${i},1)" aria-label="More ${drink(it.id).name}">+</button></span>
+          ${rrQtyPill(it, i)}
         </div>
         ${it.qty === 0 ? '' : adjustControls(i)}
       </div>`).join('')}
 
-    <button class="full" onclick="rrConfirm()" ${finals.every(f => f.qty === 0) ? 'disabled' : ''}>${rrChanged() ? 'Reorder with changes' : 'Reorder the same'} · ${priceTag(total)}</button>
+    ${rrSubmitBtn(finals)}
     <button onclick="back()">Cancel</button>
   `;
 }
@@ -2367,7 +2424,7 @@ function paidScreen() {
 const SCREENS = {
   menu: menuScreen, tell: orderInput, detail: detailScreen, cart: cartScreen, status: statusScreen,
   ready: readyScreen, tab: tabScreen, paid: paidScreen,
-  scan: scanScreen, member: memberScreen, quiz: quizScreen, reorderReview: reorderReviewScreen, scanned: scannedScreen,
+  scan: scanScreen, member: memberScreen, quiz: quizScreen, reorderReview: reorderReviewScreen, reorderItem: reorderItemScreen, scanned: scannedScreen,
 };
 
 /* ============================================================
@@ -2382,7 +2439,7 @@ function render() {
   $('#topbar').hidden = s.name === 'menu';
   $('#topbar').innerHTML = s.name === 'menu' ? '' : `
     <button onclick="back()">‹ Back</button>
-    <span class="title ${s.name === 'tab' ? 'menu-title' : ''}">${TITLES[s.name]}</span>
+    <span class="title ${['tab', 'reorderReview', 'reorderItem'].includes(s.name) ? 'menu-title' : ''}">${TITLES[s.name]}</span>
     <span></span>
   `;
 
