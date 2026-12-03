@@ -264,10 +264,8 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 .phone .menu-title, .phone .menu-sec { font-family: var(--wordmark); font-weight: 600; letter-spacing: .01em; }
 /* Where you're ordering: a small line under the Menu title */
 .venue { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); margin-top: -8px; }
-/* Menu title: fixed above the list (not inside it), so the list's scrollbar starts below it */
-#menuhead { flex: none; padding: 20px var(--side) 6px; }
-#menuhead[hidden] { display: none; }
-#menuhead h1 { margin: 0; }
+/* Menu title: first thing in the list, so it scrolls away with the menu */
+.phone h1.menu-title { margin: 8px 0 0; }
 .venue strong { font-weight: 400; color: var(--text); }
 .phone .menu-sec { font-size: 26px; line-height: 1.15; margin: 0 0 2px; font-weight: 400; }
 .phone .wander-line { font-family: var(--wordmark); font-weight: 400; font-style: normal; font-size: 20px; }
@@ -649,14 +647,27 @@ details summary { color: inherit; }
 .n-slide .n-enjoy { opacity: calc((var(--p) - 40) / 45); padding: 0; font-size: 18px; color: var(--on-accent, var(--cream)); }
 
 /* Notification picker in the prototype controls */
-/* Darkness slider (open the app with ?tune) */
-.tune { position: fixed; z-index: 1000; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 10px; width: 230px; padding: 12px 14px; border-radius: 14px;
-  background: #1d1518; color: #f8eed7; font-family: 'Alata', system-ui, sans-serif; font-size: 13px; box-shadow: 0 6px 24px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 8px; }
-.tune-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.tune input[type=range] { width: 100%; accent-color: #bc431a; }
-.tune button { font: inherit; font-size: 12px; color: #f8eed7; background: transparent; border: 1px solid rgba(248,238,215,.5); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
-.tune .tune-x { border: none; font-size: 16px; padding: 0 4px; line-height: 1; }
-.tune-ends { display: flex; justify-content: space-between; font-size: 11px; opacity: .7; }
+/* Prototype controls: color panel beside the phone (desktop). On a phone it shows only with ?tune, floating on top. */
+.cpanel { width: 260px; padding: 16px; border-radius: 16px; background: #1d1518; color: #f8eed7; font-family: 'Alata', system-ui, sans-serif; font-size: 13px;
+  display: flex; flex-direction: column; gap: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.cpanel h2 { font-size: 15px; font-weight: 400; margin: 0; display: flex; justify-content: space-between; align-items: center; }
+.cpanel .cp-note { font-size: 11px; opacity: .65; line-height: 1.4; margin: -8px 0 0; }
+.cp-group { display: flex; flex-direction: column; gap: 6px; }
+.cp-group + .cp-group { border-top: 1px solid rgba(248,238,215,.15); padding-top: 12px; }
+.cp-head { display: flex; align-items: center; gap: 8px; }
+.cp-sw { width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(248,238,215,.35); flex: none; }
+.cp-name { flex: 1; }
+.cp-hex { font-size: 11px; opacity: .7; font-variant-numeric: tabular-nums; }
+.cpanel input[type=range] { width: 100%; accent-color: #bc431a; margin: 0; }
+.cp-ends { display: flex; justify-content: space-between; font-size: 10px; opacity: .55; margin-top: -2px; }
+.cp-actions { display: flex; gap: 8px; }
+.cpanel button { font: inherit; font-size: 12px; color: #f8eed7; background: transparent; border: 1px solid rgba(248,238,215,.5); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.cpanel .cp-x { border: none; font-size: 18px; padding: 0 4px; line-height: 1; display: none; }
+@media (max-width: 500px) {
+  .cpanel { display: none; }
+  .cpanel.on-phone { display: flex; position: fixed; z-index: 1000; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 8px; right: 8px; width: auto; max-height: 48dvh; overflow: auto; }
+  .cpanel .cp-x { display: block; }
+}
 </style>
 </head>
 <body>
@@ -666,7 +677,6 @@ details summary { color: inherit; }
   <div id="banner"></div>
   <div id="readypill"></div>
   <div id="topbar"></div>
-  <div id="menuhead" hidden><h1 class="menu-title">Menu</h1></div>
   <div id="content"></div>
   <div id="cartbar"></div>
   <div id="trackbar"></div>
@@ -1285,6 +1295,7 @@ function menuScreen() {
   const last = lastPickedUp();
   const active = [...state.orders].reverse().find(o => !o.closed);
   return `
+    <h1 class="menu-title">Menu</h1>
     <div class="venue"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
       <span>Ordering at <strong>Bitter Bar</strong> · Boulder, CO</span></div>
     ${last ? reorderCard(last) : orderInput()}
@@ -2177,7 +2188,6 @@ function render() {
   // Top bar: Back + title on inner screens. The menu has none: its "Menu" heading sticks instead,
   // and the logo scrolls away with the content.
   $('#topbar').hidden = s.name === 'menu';
-  $('#menuhead').hidden = s.name !== 'menu';   // the Menu title sits above the scrolling list, so the scrollbar starts under it
   $('#topbar').innerHTML = s.name === 'menu' ? '' : `
     <button onclick="back()">‹ Back</button>
     <span class="title ${s.name === 'tab' ? 'menu-title' : ''}">${TITLES[s.name]}</span>
@@ -2490,43 +2500,76 @@ function previewNotice() {
 
 render();
 
-// DARKNESS SLIDER ------------------------------------------------
-// Moves the plum backgrounds, cards and Tab bar darker (+) or lighter (−) together.
-// Text, rust buttons and drink art stay as they are. Saved on this device.
-// Shown when the address ends in ?tune; the saved setting applies either way.
-const TUNE_BASE = { '--bg': '#4a3940', '--surface': '#68535c', '--surface-2': '#7a6570', '--bar-bg': '#2e2227' };
-const TUNE_KEY = 'bardo-darkness';
-function tuneMix(hex, amt) {             // amt > 0 toward black, < 0 toward white (−1..1)
+// PROTOTYPE CONTROLS: COLORS ------------------------------------
+// A panel beside the phone with a darkness slider for each brand color, plus one that moves all the plums together.
+// Text and drink art stay as they are. Settings are saved on this device. On a phone, open with ?tune to see it.
+const CP_COLORS = [
+  { key: '--bg',        name: 'Background',  hex: '#4a3940' },
+  { key: '--surface',   name: 'Cards',       hex: '#68535c' },
+  { key: '--surface-2', name: 'Raised tiles', hex: '#7a6570' },
+  { key: '--bar-bg',    name: 'Tab bar',     hex: '#2e2227' },
+  { key: '--accent',    name: 'Rust buttons', hex: '#bc431a', own: true },   // not moved by "All plums"
+];
+const CP_KEY = 'bardo-colors';
+const cp = { all: 0, each: {} };
+function cpMix(hex, amt) {               // amt > 0 toward black, < 0 toward white (−1..1)
   const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
-  const t = amt > 0 ? 0 : 255, k = Math.abs(amt);
+  const t = amt > 0 ? 0 : 255, k = Math.min(Math.abs(amt), 1);
   return '#' + c.map(v => Math.round(v + (t - v) * k).toString(16).padStart(2, '0')).join('');
 }
-function setDarkness(v) {
-  const phone = document.querySelector('.phone'), amt = v / 100;
-  const out = {};
-  for (const [k, hex] of Object.entries(TUNE_BASE)) { out[k] = tuneMix(hex, amt); phone.style.setProperty(k, out[k]); }
-  document.documentElement.style.setProperty('--page-top', out['--bg']);
-  document.documentElement.style.setProperty('--page-bottom', out['--bar-bg']);
-  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = out['--bg'];
-  try { localStorage.setItem(TUNE_KEY, String(v)); } catch (e) {}
-  const lab = document.getElementById('tuneVal');
-  if (lab) lab.textContent = v === 0 ? 'Original' : v > 0 ? `${v}% darker` : `${-v}% lighter`;
-}
-(function initTune() {
-  let v = 0;
-  try { v = parseInt(localStorage.getItem(TUNE_KEY) || '0', 10) || 0; } catch (e) {}
-  if (new URLSearchParams(location.search).has('tune')) {
-    const el = document.createElement('div');
-    el.className = 'tune';
-    el.innerHTML = `
-      <div class="tune-row"><strong>Darkness</strong><span id="tuneVal"></span><button class="tune-x" aria-label="Hide slider" onclick="this.closest('.tune').remove()">×</button></div>
-      <input id="tuneRange" type="range" min="-40" max="60" step="1" value="${v}" aria-label="Background darkness">
-      <div class="tune-ends"><span>Lighter</span><span>Darker</span></div>
-      <div class="tune-row"><span></span><button onclick="document.getElementById('tuneRange').value=0; setDarkness(0)">Reset</button></div>`;
-    document.body.appendChild(el);
-    el.querySelector('#tuneRange').addEventListener('input', e => setDarkness(+e.target.value));
+const cpValue = c => cpMix(c.hex, ((c.own ? 0 : cp.all) + (cp.each[c.key] || 0)) / 100);
+function cpApply() {
+  const phone = document.querySelector('.phone');
+  for (const c of CP_COLORS) {
+    const v = cpValue(c);
+    phone.style.setProperty(c.key, v);
+    const sw = document.getElementById('cpsw' + c.key), hx = document.getElementById('cphex' + c.key);
+    if (sw) sw.style.background = v;
+    if (hx) hx.textContent = v;
   }
-  setDarkness(v);
+  const bg = cpValue(CP_COLORS[0]), bar = cpValue(CP_COLORS[3]);
+  document.documentElement.style.setProperty('--page-top', bg);
+  document.documentElement.style.setProperty('--page-bottom', bar);
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = bg;
+  const al = document.getElementById('cpAllVal');
+  if (al) al.textContent = cp.all === 0 ? 'Original' : cp.all > 0 ? `${cp.all}% darker` : `${-cp.all}% lighter`;
+  try { localStorage.setItem(CP_KEY, JSON.stringify(cp)); } catch (e) {}
+}
+function cpReset() {
+  cp.all = 0; cp.each = {};
+  document.querySelectorAll('.cpanel input[type=range]').forEach(r => r.value = 0);
+  cpApply();
+}
+function cpCopy(btn) {
+  const text = CP_COLORS.map(c => `${c.name}: ${cpValue(c)}`).join('\n');
+  const done = () => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy colors', 1400); };
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(done, () => { prompt('Copy these colors:', text); });
+}
+(function initColorPanel() {
+  try { Object.assign(cp, JSON.parse(localStorage.getItem(CP_KEY) || '{}')); } catch (e) {}
+  cp.each = cp.each || {};
+  const range = (id, val, label) => `<input id="${id}" type="range" min="-40" max="60" step="1" value="${val}" aria-label="${label}">
+      <div class="cp-ends"><span>Lighter</span><span>Darker</span></div>`;
+  const el = document.createElement('aside');
+  el.className = 'cpanel' + (new URLSearchParams(location.search).has('tune') ? ' on-phone' : '');
+  el.setAttribute('aria-label', 'Prototype controls');
+  el.innerHTML = `
+    <h2>Prototype controls <button class="cp-x" aria-label="Hide controls" onclick="this.closest('.cpanel').remove()">×</button></h2>
+    <p class="cp-note">Drag to make the app's colors darker or lighter. Saved on this device.</p>
+    <div class="cp-group">
+      <div class="cp-head"><span class="cp-name"><strong>All plums</strong></span><span class="cp-hex" id="cpAllVal"></span></div>
+      ${range('cpAll', cp.all, 'All plum colors')}
+    </div>
+    ${CP_COLORS.map(c => `
+    <div class="cp-group">
+      <div class="cp-head"><span class="cp-sw" id="cpsw${c.key}"></span><span class="cp-name">${c.name}</span><span class="cp-hex" id="cphex${c.key}"></span></div>
+      ${range('cp' + c.key, cp.each[c.key] || 0, c.name)}
+    </div>`).join('')}
+    <div class="cp-actions"><button onclick="cpReset()">Reset</button><button onclick="cpCopy(this)">Copy colors</button></div>`;
+  document.body.appendChild(el);
+  el.querySelector('#cpAll').addEventListener('input', e => { cp.all = +e.target.value; cpApply(); });
+  for (const c of CP_COLORS) el.querySelector('#cp' + CSS.escape(c.key)).addEventListener('input', e => { cp.each[c.key] = +e.target.value; cpApply(); });
+  cpApply();
 })();
 </script>
 </body>
