@@ -884,28 +884,12 @@ const priceShort = n => n === 0 ? 'FREE' : '$' + n;
 // Totals say $0 (not FREE again) when only the free drink is in the order
 const totalTag = n => n === 0 ? '$0' : money(n);
 const drink = id => DRINKS.find(d => d.id === id);
-// Each drink's top-down drawing lives in assets/drinks/<id>-<name>.svg (e.g. c1-margarita.svg)
-const drinkArtSrc = id => { const d = drink(id); return `assets/drinks/${d.id}-${d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.svg`; };
-// Pictures for the garnish & ice choices: <drink>--<garnish>[--no-ice].svg (only where the change shows in the picture)
-const DRINK_ART_VARIANTS = {"c1": ["no-salt", "half-salt"], "c2": ["extra-mint", "no-garnish", "no-ice", "extra-mint--no-ice", "no-garnish--no-ice"], "c3": ["no-garnish"], "c4": ["no-garnish"], "c5": ["no-ice", "cherry", "cherry--no-ice", "both", "both--no-ice"], "h1": ["no-garnish"], "h2": ["no-garnish"], "h3": ["no-garnish"], "h5": ["no-garnish"], "h6": ["no-garnish"], "h7": ["coconut-rim", "no-garnish"], "h8": ["lime-wedge", "no-garnish"], "x1": ["no-garnish", "no-ice", "no-garnish--no-ice"], "f1": ["no-garnish", "no-ice", "no-garnish--no-ice", "light-ice", "no-garnish--light-ice"]};
-const drinkArtFor = (id, opt) => {
-  const base = drinkArtSrc(id), d = drink(id), have = DRINK_ART_VARIANTS[d.id] || [];
-  if (!opt) return base;
-  const slug = v => v.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  const g = opt.garnish && opt.garnish !== d.garnish[0] ? slug(opt.garnish) : '';
-  const noIce = opt.ice === 'No' || opt.ice === 'none';
-  const iceTag = noIce ? 'no-ice' : /^light$/i.test(opt.ice || '') ? 'light-ice' : '';
-  const tries = [[g, iceTag], [g, ''], ['', iceTag]].map(t => t.filter(Boolean).join('--'));
-  const hit = tries.find(t => t && have.includes(t));
-  return hit ? base.replace(/\.svg$/, `--${hit}.svg`) : base;
-};
-// PNG copies of the drawings: phone Safari draws the SVGs' hand-drawn edge filter blurry, PNGs stay sharp
 // Drink pictures are stacked layers (assets/drinks/layers/<id>/): the drink, then its ice, then the garnish.
 // Any garnish x ice choice is just a different stack, so the picture always follows the order.
 const ART_LAYERS = {"c1": {"Salt rim": "g-salt-rim", "Half salt": "g-half-salt", "No salt": "g-no-salt"}, "c2": {"Mint & lime": "g-mint--lime", "Extra mint": "g-extra-mint", "No garnish": "g-no-garnish"}, "c3": {"Coffee beans": "g-coffee-beans", "No garnish": "g-no-garnish"}, "c4": {"Orange slice": "g-orange-slice", "No garnish": "g-no-garnish"}, "c5": {"Orange peel": "g-orange-peel", "Cherry": "g-cherry", "Both": "g-both"}, "h1": {"Citrus wheel": "g-citrus-wheel", "No garnish": "g-no-garnish"}, "h2": {"Rosemary sprig": "g-rosemary-sprig", "No garnish": "g-no-garnish"}, "h3": {"Candied ginger": "g-candied-ginger", "No garnish": "g-no-garnish"}, "h4": {"Salt rim": "g-salt-rim", "Half salt": "g-half-salt", "No salt": "g-no-salt"}, "h5": {"Orange peel": "g-orange-peel", "No garnish": "g-no-garnish"}, "h6": {"Basil & cucumber": "g-basil--cucumber", "No garnish": "g-no-garnish"}, "h7": {"Pineapple": "g-pineapple", "Coconut rim": "g-coconut-rim", "No garnish": "g-no-garnish"}, "h8": {"Pear slice": "g-pear-slice", "Lime wedge": "g-lime-wedge", "No garnish": "g-no-garnish"}, "x1": {"Lime wheel": "g-lime-wheel", "No garnish": "g-no-garnish"}, "f1": {"Lemon ribbon": "g-lemon-ribbon", "No garnish": "g-no-garnish"}};
 function drinkArt(id, cls, opt) {
   const d = drink(id), L = ART_LAYERS[d.id];
-  if (!L) return `<img class="${cls}" src="${drinkArtFor(id, opt).replace(/\.svg$/, '.png')}" alt="" aria-hidden="true">`;
+  if (!L) return `<span class="${cls}" aria-hidden="true"></span>`;   // no drawing yet (e.g. the Negroni, which the bar can't make tonight)
   const dir = `assets/drinks/layers/${d.id}`;
   const ice = opt && opt.ice ? opt.ice : 'Regular';
   const g = L[(opt && opt.garnish) || d.garnish[0]] || L[d.garnish[0]];
