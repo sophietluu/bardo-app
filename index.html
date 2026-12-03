@@ -1304,8 +1304,7 @@ function menuScreen() {
   const active = [...state.orders].reverse().find(o => !o.closed);
   return `
     <h1 class="menu-title">Menu</h1>
-    <div class="venue"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
-      <span>Ordering at <strong>Bitter Bar</strong> · Boulder, CO</span></div>
+    <div class="venue"><span>Welcome to <strong>Bitter Bar</strong></span></div>
     ${last ? reorderCard(last) : orderInput()}
 
     <div class="chips filters f-switch" role="group" aria-label="Filter the menu">
