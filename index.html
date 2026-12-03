@@ -1842,7 +1842,7 @@ function optGroup(label, key, options) {
 }
 function detailGroups(d) {
   return [
-    d.spirits.length > 1 && { key: 'spirit', label: 'Spirit', options: d.spirits.map(v => ({ v, label: v })) },
+    !(d.spirits.length === 1 && d.spirits[0] === 'Zero-proof') && { key: 'spirit', label: 'Spirit', options: d.spirits.map(v => ({ v, label: v })) },
     { key: 'sweet', label: 'Sweetness', options: ['Less', 'Regular', 'More'].map(v => ({ v, label: SWEET_LABEL[v] })) },
     { key: 'garnish', label: 'Garnish & rim', options: d.garnish.map(v => ({ v, label: v })) },
     { key: 'ice', label: 'Ice', options: [{ v: 'Regular', label: 'Regular' }, { v: 'Light', label: 'Light' }, { v: 'No', label: 'None' }] },
