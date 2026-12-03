@@ -473,6 +473,10 @@ details summary { color: inherit; }
 .rr-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; }
 .rr-row + .rr-row { border-top: 1px solid rgba(248, 238, 215, .14); }
 .rr-row.is-skipped .tab-art { opacity: .4; }
+.rr-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-left: 7px; vertical-align: 2px; }
+.rr-words { font-size: 12px; color: #e4936f; }
+.rr-edited { align-self: flex-start; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--text-muted); color: var(--text); margin-top: 2px; }
+.rr-row.has-bar { box-shadow: inset 3px 0 0 var(--accent); padding-left: 14px; margin-left: -14px; }
 .rr-changed { align-self: flex-start; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: var(--on-accent); margin-top: 2px; }
 .rr-item.is-skipped .tab-art { opacity: .4; }
 .tab-row-go { flex: none; width: 12px; color: var(--text-muted); font-size: 18px; text-align: right; }
@@ -2090,6 +2094,24 @@ function readyScreen(s) {
 const rrMin = () => state.rr.items.length > 1 ? 0 : 1;
 const rrQtyPill = (it, i) => `<span class="q-pill" onclick="event.stopPropagation()"><button onclick="rrQty(${i},-1)" aria-label="Fewer ${drink(it.id).name}" ${it.qty <= rrMin() ? 'disabled' : ''}>−</button><span>${it.qty}</span><button onclick="rrQty(${i},1)" aria-label="More ${drink(it.id).name}">+</button></span>`;
 const rrItemChanged = i => Object.values(state.rr.adj[i]).some(v => v !== SAME);
+// What changed, in words: "Less sweet · No ice"
+const rrChangeWords = i => ADJUST.filter(q => state.rr.adj[i][q.key] !== SAME).map(q => ADJ_COLS[q.key][state.rr.adj[i][q.key]]).join(' · ');
+// "Changed" marker on the overview rows. Prototype: five ways to show it (switch on the overview page).
+//  A  Pill: a small rust "Changed" pill under the drink
+//  B  Dot: a rust dot after the drink's name
+//  C  Words: what changed, in rust, instead of a tag ("Less sweet · No ice")
+//  D  Pencil: a small ✎ Edited label, quieter, outlined
+//  E  Bar: a rust bar down the left edge of the row
+const CHANGED_STYLES = [['A', 'Pill'], ['B', 'Dot'], ['C', 'Words'], ['D', 'Pencil'], ['E', 'Bar']];
+function changedMark(i, where) {
+  const st = state.rrTag || 'A';
+  if (!rrItemChanged(i) || !state.rr.items[i].qty) return '';
+  if (where === 'name') return st === 'B' ? '<span class="rr-dot" aria-label="Changed"></span>' : '';
+  if (st === 'A') return '<span class="rr-changed">Changed</span>';
+  if (st === 'C') return `<span class="rr-words">${rrChangeWords(i)}</span>`;
+  if (st === 'D') return '<span class="rr-edited"><span aria-hidden="true">✎</span> Edited</span>';
+  return '';
+}
 function rrSubmitBtn(finals) {
   const total = sum(finals, i => i.qty * i.unit);
   return `<button class="full" onclick="rrConfirm()" ${finals.every(f => f.qty === 0) ? 'disabled' : ''}>${rrChanged() ? 'Reorder with changes' : 'Reorder the same'} · ${priceTag(total)}</button>`;
@@ -2103,15 +2125,18 @@ function reorderOverview(rr, finals) {
       <h2>Any changes?</h2>
       <span class="muted">Tap a drink to change it, or send them all as they were.</span>
     </div>
+    <div class="alc-proto" role="group" aria-label="Changed tag (prototype)">
+      <span>Changed tag</span>${CHANGED_STYLES.map(([k, l]) => `<button aria-pressed="${(state.rrTag || 'A') === k}" onclick="state.rrTag='${k}'; render()">${k} · ${l}</button>`).join('')}
+    </div>
     <div class="section rr-list">
       ${rr.items.map((it, i) => `
-        <div class="rr-row ${it.qty === 0 ? 'is-skipped' : ''}" role="button" tabindex="0" onclick="go('reorderItem',{i:${i}})"
+        <div class="rr-row ${it.qty === 0 ? 'is-skipped' : ''} ${(state.rrTag || 'A') === 'E' && rrItemChanged(i) && it.qty ? 'has-bar' : ''}" role="button" tabindex="0" onclick="go('reorderItem',{i:${i}})"
              onkeydown="if(event.key==='Enter'){go('reorderItem',{i:${i}})}" aria-label="Change ${drink(it.id).name}">
           ${drinkArt(it.id, 'tab-art', finals[i])}
           <div class="stack" style="gap:2px;flex:1;min-width:0">
-            <strong>${drink(it.id).name}</strong>
-            <span class="muted">${it.qty === 0 ? 'Not this time' : mods(finals[i])}</span>
-            ${rrItemChanged(i) && it.qty ? '<span class="rr-changed">Changed</span>' : ''}
+            <strong>${drink(it.id).name}${changedMark(i, 'name')}</strong>
+            <span class="muted">${it.qty === 0 ? 'Not this time' : mods((state.rrTag || 'A') === 'C' ? it : finals[i])}</span>
+            ${changedMark(i, 'below')}
           </div>
           ${rrQtyPill(it, i)}
           <span class="tab-row-go" aria-hidden="true">›</span>
