@@ -179,11 +179,11 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 .feat-photo { display: flex; justify-content: center; padding: 18px 0 4px; }
 .feat-art { width: 160px; height: 160px; display: block; }
 .feat-text { display: flex; flex-direction: column; gap: 3px; padding: 10px 52px 12px 14px; }
-.feat-text .muted { font-size: var(--drink-notes-size, 11px); line-height: 1.38; }
+.feat-text .muted { font-size: var(--drink-notes-size, 12px); line-height: 1.38; }
 .phone .feat .item-add { position: absolute; right: 12px; bottom: 14px; }   /* reorder card: same inset as the menu rows */
 /* Simple glass silhouette until per-drink illustrations exist */
 .item-title { border-bottom: 1.2px solid var(--ink); font-size: var(--drink-name-size, 16px); padding-bottom: 3px; }
-.item-text .muted { font-size: var(--drink-notes-size, 11px); line-height: 1.38; }
+.item-text .muted { font-size: var(--drink-notes-size, 12px); line-height: 1.38; }
 .phone .item-add { width: 28px; height: 28px; padding: 0; background: transparent; border: 1.5px solid var(--ink); font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; }
 
 /* Filter chips on the purple background */
@@ -265,7 +265,7 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 /* Where you're ordering: a small line under the Menu title */
 .venue { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); margin-top: -8px; }
 /* Menu title: first thing in the list, so it scrolls away with the menu */
-.phone h1.menu-title { margin: 8px 0 0; font-size: var(--menu-title-size, 64px); }
+.phone h1.menu-title { margin: 8px 0 0; font-size: var(--menu-title-size, 60px); }
 .venue strong { font-weight: 400; color: var(--text); }
 .phone .menu-sec { font-size: 26px; line-height: 1.15; margin: 0 0 2px; font-weight: 400; }
 .phone .wander-line { font-family: var(--wordmark); font-weight: 400; font-style: normal; font-size: 20px; }
@@ -2519,13 +2519,13 @@ const CP_COLORS = [
   { key: '--bar-bg',    name: 'Tab bar',     hex: '#231a1e' },
   { key: '--accent',    name: 'Rust buttons', hex: '#bc431a', own: true },   // not moved by "All plums"
 ];
-const CP_KEY = 'bardo-colors-v2';   // v2: new default plums, so old slider positions don't stack on top
+const CP_KEY = 'bardo-colors-v3';   // bumped when defaults change, so old slider positions don't carry over
 const cp = { all: 0, each: {}, sizes: {} };
 // Text sizes on the menu (px): today's size is the default
 const CP_SIZES = [
-  { key: '--menu-title-size',  name: 'Menu title',    def: 64, min: 40, max: 84 },
+  { key: '--menu-title-size',  name: 'Menu title',    def: 60, min: 40, max: 84 },
   { key: '--drink-name-size',  name: 'Drink names',   def: 16, min: 13, max: 22 },
-  { key: '--drink-notes-size', name: 'Drink details', def: 11, min: 9,  max: 16 },
+  { key: '--drink-notes-size', name: 'Drink details', def: 12, min: 9,  max: 16 },
 ];
 const cpSize = z => cp.sizes[z.key] ?? z.def;
 function cpMix(hex, amt) {               // amt > 0 toward black, < 0 toward white (−1..1)
