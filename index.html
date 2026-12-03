@@ -179,11 +179,11 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 .feat-photo { display: flex; justify-content: center; padding: 18px 0 4px; }
 .feat-art { width: 160px; height: 160px; display: block; }
 .feat-text { display: flex; flex-direction: column; gap: 3px; padding: 10px 52px 12px 14px; }
-.feat-text .muted { font-size: 11px; line-height: 15px; }
+.feat-text .muted { font-size: var(--drink-notes-size, 11px); line-height: 1.38; }
 .phone .feat .item-add { position: absolute; right: 12px; bottom: 14px; }   /* reorder card: same inset as the menu rows */
 /* Simple glass silhouette until per-drink illustrations exist */
-.item-title { border-bottom: 1.2px solid var(--ink); font-size: 16px; padding-bottom: 3px; }
-.item-text .muted { font-size: 11px; line-height: 15px; }
+.item-title { border-bottom: 1.2px solid var(--ink); font-size: var(--drink-name-size, 16px); padding-bottom: 3px; }
+.item-text .muted { font-size: var(--drink-notes-size, 11px); line-height: 1.38; }
 .phone .item-add { width: 28px; height: 28px; padding: 0; background: transparent; border: 1.5px solid var(--ink); font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; }
 
 /* Filter chips on the purple background */
@@ -265,7 +265,7 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 /* Where you're ordering: a small line under the Menu title */
 .venue { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); margin-top: -8px; }
 /* Menu title: first thing in the list, so it scrolls away with the menu */
-.phone h1.menu-title { margin: 8px 0 0; }
+.phone h1.menu-title { margin: 8px 0 0; font-size: var(--menu-title-size, 64px); }
 .venue strong { font-weight: 400; color: var(--text); }
 .phone .menu-sec { font-size: 26px; line-height: 1.15; margin: 0 0 2px; font-weight: 400; }
 .phone .wander-line { font-family: var(--wordmark); font-weight: 400; font-style: normal; font-size: 20px; }
@@ -653,6 +653,8 @@ details summary { color: inherit; }
 .cpanel h2 { font-size: 15px; font-weight: 400; margin: 0; display: flex; justify-content: space-between; align-items: center; }
 .cpanel .cp-note { font-size: 11px; opacity: .65; line-height: 1.4; margin: -8px 0 0; }
 .cp-group { display: flex; flex-direction: column; gap: 6px; }
+.cp-label { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin-bottom: -6px; }
+.cp-label + .cp-group { border-top: none; padding-top: 0; }
 .cp-group + .cp-group { border-top: 1px solid rgba(248,238,215,.15); padding-top: 12px; }
 .cp-head { display: flex; align-items: center; gap: 8px; }
 .cp-sw { width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(248,238,215,.35); flex: none; }
@@ -2518,7 +2520,14 @@ const CP_COLORS = [
   { key: '--accent',    name: 'Rust buttons', hex: '#bc431a', own: true },   // not moved by "All plums"
 ];
 const CP_KEY = 'bardo-colors-v2';   // v2: new default plums, so old slider positions don't stack on top
-const cp = { all: 0, each: {} };
+const cp = { all: 0, each: {}, sizes: {} };
+// Text sizes on the menu (px): today's size is the default
+const CP_SIZES = [
+  { key: '--menu-title-size',  name: 'Menu title',    def: 64, min: 40, max: 84 },
+  { key: '--drink-name-size',  name: 'Drink names',   def: 16, min: 13, max: 22 },
+  { key: '--drink-notes-size', name: 'Drink details', def: 11, min: 9,  max: 16 },
+];
+const cpSize = z => cp.sizes[z.key] ?? z.def;
 function cpMix(hex, amt) {               // amt > 0 toward black, < 0 toward white (−1..1)
   const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
   const t = amt > 0 ? 0 : 255, k = Math.min(Math.abs(amt), 1);
@@ -2534,6 +2543,11 @@ function cpApply() {
     if (sw) sw.style.background = v;
     if (hx) hx.textContent = v;
   }
+  for (const z of CP_SIZES) {
+    phone.style.setProperty(z.key, cpSize(z) + 'px');
+    const lab = document.getElementById('cpz' + z.key);
+    if (lab) lab.textContent = cpSize(z) + 'px' + (cpSize(z) === z.def ? ' (now)' : '');
+  }
   const bg = cpValue(CP_COLORS[0]), bar = cpValue(CP_COLORS[3]);
   document.documentElement.style.setProperty('--page-top', bg);
   document.documentElement.style.setProperty('--page-bottom', bar);
@@ -2543,18 +2557,18 @@ function cpApply() {
   try { localStorage.setItem(CP_KEY, JSON.stringify(cp)); } catch (e) {}
 }
 function cpReset() {
-  cp.all = 0; cp.each = {};
-  document.querySelectorAll('.cpanel input[type=range]').forEach(r => r.value = 0);
+  cp.all = 0; cp.each = {}; cp.sizes = {};
+  document.querySelectorAll('.cpanel input[type=range]').forEach(r => r.value = r.dataset.def || 0);
   cpApply();
 }
 function cpCopy(btn) {
-  const text = CP_COLORS.map(c => `${c.name}: ${cpValue(c)}`).join('\n');
-  const done = () => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy colors', 1400); };
+  const text = [...CP_COLORS.map(c => `${c.name}: ${cpValue(c)}`), ...CP_SIZES.map(z => `${z.name}: ${cpSize(z)}px`)].join('\n');
+  const done = () => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy settings', 1400); };
   (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(done, () => { prompt('Copy these colors:', text); });
 }
 (function initColorPanel() {
   try { Object.assign(cp, JSON.parse(localStorage.getItem(CP_KEY) || '{}')); } catch (e) {}
-  cp.each = cp.each || {};
+  cp.each = cp.each || {}; cp.sizes = cp.sizes || {};
   const range = (id, val, label) => `<input id="${id}" type="range" min="-40" max="60" step="1" value="${val}" aria-label="${label}">
       <div class="cp-ends"><span>Lighter</span><span>Darker</span></div>`;
   const el = document.createElement('aside');
@@ -2562,7 +2576,15 @@ function cpCopy(btn) {
   el.setAttribute('aria-label', 'Prototype controls');
   el.innerHTML = `
     <h2>Prototype controls <button class="cp-x" aria-label="Hide controls" onclick="this.closest('.cpanel').classList.remove('open')">×</button></h2>
-    <p class="cp-note">Drag to make the app's colors darker or lighter. Saved on this device.</p>
+    <p class="cp-note">Drag to try colors and text sizes. Saved on this device.</p>
+    <div class="cp-label">Text size</div>
+    ${CP_SIZES.map(z => `
+    <div class="cp-group">
+      <div class="cp-head"><span class="cp-name">${z.name}</span><span class="cp-hex" id="cpz${z.key}"></span></div>
+      <input id="cps${z.key}" type="range" min="${z.min}" max="${z.max}" step="1" value="${cpSize(z)}" data-def="${z.def}" aria-label="${z.name} size">
+      <div class="cp-ends"><span>Smaller</span><span>Bigger</span></div>
+    </div>`).join('')}
+    <div class="cp-label">Colors</div>
     <div class="cp-group">
       <div class="cp-head"><span class="cp-name"><strong>All plums</strong></span><span class="cp-hex" id="cpAllVal"></span></div>
       ${range('cpAll', cp.all, 'All plum colors')}
@@ -2572,13 +2594,14 @@ function cpCopy(btn) {
       <div class="cp-head"><span class="cp-sw" id="cpsw${c.key}"></span><span class="cp-name">${c.name}</span><span class="cp-hex" id="cphex${c.key}"></span></div>
       ${range('cp' + c.key, cp.each[c.key] || 0, c.name)}
     </div>`).join('')}
-    <div class="cp-actions"><button onclick="cpReset()">Reset</button><button onclick="cpCopy(this)">Copy colors</button></div>`;
+    <div class="cp-actions"><button onclick="cpReset()">Reset</button><button onclick="cpCopy(this)">Copy settings</button></div>`;
   document.body.appendChild(el);
   const pill = document.createElement('button');
-  pill.className = 'cp-pill'; pill.textContent = 'Colors'; pill.setAttribute('aria-label', 'Open color controls');
+  pill.className = 'cp-pill'; pill.textContent = 'Controls'; pill.setAttribute('aria-label', 'Open prototype controls');
   pill.onclick = () => el.classList.toggle('open');
   document.body.appendChild(pill);
   el.querySelector('#cpAll').addEventListener('input', e => { cp.all = +e.target.value; cpApply(); });
+  for (const z of CP_SIZES) el.querySelector('#cps' + CSS.escape(z.key)).addEventListener('input', e => { cp.sizes[z.key] = +e.target.value; cpApply(); });
   for (const c of CP_COLORS) el.querySelector('#cp' + CSS.escape(c.key)).addEventListener('input', e => { cp.each[c.key] = +e.target.value; cpApply(); });
   cpApply();
 })();
