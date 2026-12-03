@@ -465,7 +465,7 @@ details summary { color: inherit; }
 /* Tab rows: drink picture on the left */
 .tab-row { align-items: center; gap: 12px; }
 .tab-art { flex: none; width: 48px; height: 48px; display: block; object-fit: contain; }
-/* A past drink on the Tab is the whole row: tap it to order it again (the › is the only hint) */
+/* Every drink on the Tab is the whole row: tap it to order it again (no visible hint) */
 .phone[data-palette] #content .tab-row-btn { width: 100%; padding: 4px 0; background: none; border: none; box-shadow: none; color: inherit; text-align: left; font: inherit; border-radius: 8px; }
 .phone[data-palette] #content .tab-row-btn:active { background: rgba(0, 0, 0, .12); }
 .rr-head { display: flex; align-items: center; gap: 12px; }
@@ -1318,16 +1318,14 @@ function itemsHtml(rows, actions = false) {
   if (!rows.length) return '<span class="muted">Nothing yet.</span>';
   return rows.map(r => `
     <div class="stack" style="gap:4px">
-      ${actions && pickedUpKey(r.key) ? `
+      ${actions && state.orders.some(o => o.items.some(i => i.key === r.key)) ? `
       <button class="row tab-row tab-row-btn ${r.coveredBy ? 'covered' : ''}" onclick="sameAgainItem('${r.key}')" aria-label="Order ${drink(r.id).name} again">
         ${drinkArt(r.id, 'tab-art', r.opt)}
         ${drinkLine(r.id, r.qty, r.amount, r.coveredBy ? `<span class="muted">Covered by ${r.coveredBy}</span>` : '', true, r.spirit)}
-        <span class="tab-row-go" aria-hidden="true">›</span>
       </button>` : `
       <div class="row tab-row ${r.coveredBy ? 'covered' : ''}">
         ${drinkArt(r.id, 'tab-art', r.opt)}
         ${drinkLine(r.id, r.qty, r.amount, r.coveredBy ? `<span class="muted">Covered by ${r.coveredBy}</span>` : '', true, r.spirit)}
-        ${actions ? '<span class="tab-row-go" aria-hidden="true"></span>' : ''}
       </div>`}
     </div>`).join('');
 }
