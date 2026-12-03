@@ -256,7 +256,7 @@ body { background: #fff; color: var(--ink); font-family: var(--font); }
 .ck-sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); border-radius: 18px 18px 0 0; padding: 10px 20px calc(var(--home) + 12px);
   display: flex; flex-direction: column; gap: 14px; animation: ck-up .3s cubic-bezier(.2, .8, .3, 1); }
 .ck-grab { align-self: center; width: 36px; height: 4px; border-radius: 2px; background: var(--line); }
-.ck-h { margin: 0; font-size: 20px; }
+.ck-h { margin: 0; font-size: 20px; text-wrap: balance; }
 @keyframes ck-up { from { transform: translateY(100%); } }
 @keyframes ck-fade { from { opacity: 0; } }
 
@@ -2513,7 +2513,7 @@ const PAY = {
 };
 const ckEsc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ckFirst = () => CK.name.trim().replace(/\s+/g, ' ');   // whatever they type: first or full name
-const ckNameInput = () => `<input id="ckName" type="text" class="ck-input" placeholder="Your name, what should we call you?" aria-label="Your name, what should we call you?" autocomplete="name" value="${ckEsc(CK.name)}"
+const ckNameInput = () => `<input id="ckName" type="text" class="ck-input" placeholder="Your name" aria-label="Your name" autocomplete="name" value="${ckEsc(CK.name)}"
   oninput="CK.name=this.value; ckSync()" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur()}">`;
 const ckCardFields = () => `
   <div class="ck-cardf">
@@ -2534,7 +2534,7 @@ function ckDraw() {
     <div class="ck-scrim" onclick="ckCancel()"></div>
     <div class="ck-sheet" role="dialog" aria-label="Name and payment">
       <span class="ck-grab" aria-hidden="true"></span>
-      <p class="ck-h">One last thing</p>
+      <p class="ck-h">One last thing, what should we call you?</p>
       <label class="ck-field">${ckNameInput()}</label>
       ${CK.card
         ? `${ckCardFields()}<button class="ck-go" data-go onclick="CK.method='card'; ckSend()">Send order</button>
