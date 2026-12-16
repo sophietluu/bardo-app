@@ -641,6 +641,7 @@ details summary { color: inherit; }
 .phone[data-palette] .msearch-cancel { flex: none; background: transparent; border: none; color: var(--text); font-size: 14px; padding: 8px; }
 .phone[data-palette] .oi-link { background: transparent; border: none; padding: 0; margin: -6px 0 10px; text-align: left; color: var(--text-muted); font-size: 14px; }
 .phone[data-palette] .oi-link span { color: var(--accent); }
+.btn-price { margin-left: .7em; }
 .phone[data-palette] .msearch-x { width: 32px; height: 32px; padding: 0; background: transparent; color: var(--text); border: none; font-size: 20px; line-height: 1; }
 .phone[data-palette] .oi textarea, .phone[data-palette] input[type="text"], .phone[data-palette] input[type="number"] { border-color: var(--line); color: var(--text); }
 .phone[data-palette] .oi textarea { border: none; outline: none; background: rgba(0, 0, 0, .18); } /* no outline: a darker well instead */
@@ -934,7 +935,7 @@ const mods = i => {
     i.garnish && d.garnish && i.garnish !== d.garnish[0] ? i.garnish : '',
     i.ice + ' ice',
     i.note ? '“' + i.note + '”' : '',
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean).join(', ');
 };
 const canSpirit = d => d.spirits.some(s => s !== 'Zero-proof');
 const canZero = d => d.spirits.includes('Zero-proof');
@@ -1128,7 +1129,7 @@ function pickedUp(id) {
   navRoot('menu');
 }
 
-// "Same again" on a drink opens a quick adjust screen (sweetness, tartness, ice) before ordering.
+// "Same again" on a drink opens a quick adjust screen (two flavor questions that fit the drink, plus ice) before ordering.
 // Reorder round skips it and sends straight to the bar.
 function sameAgain(orderId) {
   // From history: repeat exactly (including gifts). From "Same again": just your own drinks.
@@ -1155,16 +1156,32 @@ const rrName = it => {
 const SAME = 'same';
 function openReorderReview(o, items) {
   state.rr = { orderId: o.id, items: items.map(i => ({ ...i })),
-               adj: items.map(() => ({ sweet: SAME, tart: SAME, ice: SAME })) };
+               adj: items.map(it => Object.fromEntries(adjFor(it.id).map(q => [q.key, SAME]))) };
   go('reorderReview');
 }
-// The adjustments we can actually make, and how each changes the drink
-const ADJUST = [
-  { key: 'sweet', label: 'Sweetness', options: [['less', 'Less sweet'], [SAME, 'Same'], ['more', 'Sweeter']] },
-  { key: 'tart', label: 'Tartness', options: [['less', 'Less tart'], [SAME, 'Same'], ['more', 'More tart']],
-    note: { less: 'less tart', more: 'extra citrus' } },
-  { key: 'ice', label: 'Ice', options: [['less', 'Less ice'], [SAME, 'Same'], ['more', 'More ice'], ['none', 'No ice']] },
-];
+// The adjustments we can actually make, and how each changes the drink.
+// note = what the bartender sees on the ticket. Sweetness and ice change the drink's own options instead.
+const ADJ = {
+  sweet:   { label: 'Sweetness',  less: 'Less sweet',   more: 'Sweeter' },
+  tart:    { label: 'Tartness',   less: 'Less tart',    more: 'More tart',    note: { less: 'less tart', more: 'extra citrus' } },
+  bitter:  { label: 'Bitterness', less: 'Less bitter',  more: 'More bitter',  note: { less: 'less bitter', more: 'more bitter' } },
+  fizz:    { label: 'Fizz',       less: 'Less fizzy',   more: 'Fizzier',      note: { less: 'less soda', more: 'extra fizz' } },
+  mint:    { label: 'Mint',       less: 'Less mint',    more: 'More mint',    note: { less: 'less muddled mint', more: 'more muddled mint' } },
+  basil:   { label: 'Basil',      less: 'Less basil',   more: 'More basil',   note: { less: 'less basil', more: 'extra basil' } },
+  ginger:  { label: 'Ginger',     less: 'Less ginger',  more: 'More ginger',  note: { less: 'less ginger', more: 'extra ginger' } },
+  coffee:  { label: 'Coffee',     less: 'Softer',       more: 'Stronger',     note: { less: 'softer coffee', more: 'stronger coffee' } },
+  smoke:   { label: 'Smoke',      less: 'Less smoky',   more: 'Smokier',      note: { less: 'less smoke', more: 'extra smoke' } },
+  coconut: { label: 'Coconut',    less: 'Less coconut', more: 'More coconut', note: { less: 'less coconut', more: 'extra coconut' } },
+  ice:     { label: 'Ice',        less: 'Less ice',     more: 'More ice',     none: 'No ice' },
+};
+// Two questions that fit each drink (what people actually tweak), then ice
+const FEEDBACK = {
+  f1: ['tart', 'sweet'],   c1: ['tart', 'sweet'],   c2: ['mint', 'sweet'],    c3: ['coffee', 'sweet'],
+  c4: ['bitter', 'fizz'],  c5: ['sweet', 'bitter'], h1: ['tart', 'fizz'],     h2: ['smoke', 'sweet'],
+  h3: ['ginger', 'tart'],  h4: ['tart', 'sweet'],   h5: ['coffee', 'bitter'], h6: ['basil', 'tart'],
+  h7: ['coconut', 'sweet'], h8: ['ginger', 'sweet'],
+};
+const adjFor = id => [...(FEEDBACK[id] || ['sweet', 'tart']), 'ice'].map(key => ({ key, ...ADJ[key] }));
 function rrAdjust(i, key, val) { state.rr.adj[i][key] = val; render(); }
 // Quantity per drink. With more than one drink you can take one down to 0 to leave it out.
 function rrQty(i, d) {
@@ -1175,17 +1192,12 @@ const rrChanged = () => state.rr.adj.some(a => Object.values(a).some(v => v !== 
 
 // Adjustments: Less | Same | More on every row, so "Same" (the default) always sits in the middle column.
 // "No ice" is an on/off choice, so it's its own small checkbox under Ice.
-const ADJ_COLS = {
-  sweet: { less: 'Less sweet', more: 'Sweeter' },
-  tart:  { less: 'Less tart', more: 'More tart' },
-  ice:   { less: 'Less ice', more: 'More ice', none: 'No ice' },
-};
 function adjustControls(i) {
   const a = state.rr.adj[i];
   const btn = (key, v, label) => `<button aria-pressed="${a[key] === v}" onclick="rrAdjust(${i}, '${key}', '${v}')">${label}</button>`;
-  return ADJUST.map(q => `
+  return adjFor(state.rr.items[i].id).map(q => `
     <div class="opt"><span class="opt-label">${q.label}</span>
-      <div class="seg adj3">${btn(q.key, 'less', ADJ_COLS[q.key].less)}${btn(q.key, SAME, 'Same')}${btn(q.key, 'more', ADJ_COLS[q.key].more)}</div>
+      <div class="seg adj3">${btn(q.key, 'less', q.less)}${btn(q.key, SAME, 'Same')}${btn(q.key, 'more', q.more)}</div>
       ${q.key === 'ice' ? `<button class="adj-none" aria-pressed="${a.ice === 'none'}" onclick="rrAdjust(${i}, 'ice', '${a.ice === 'none' ? SAME : 'none'}')">
         <span class="box" aria-hidden="true">${a.ice === 'none' ? '✓' : ''}</span>No ice</button>` : ''}
     </div>`).join('');
@@ -1194,7 +1206,7 @@ function adjustControls(i) {
 function adjusted(i) {
   const it = { ...state.rr.items[i] }, a = state.rr.adj[i];
   const notes = it.note ? it.note.split(',').map(x => x.trim()).filter(Boolean) : [];
-  ADJUST.filter(q => q.note && a[q.key] !== SAME).forEach(q => {
+  adjFor(it.id).filter(q => q.note && a[q.key] !== SAME).forEach(q => {
     const n = q.note[a[q.key]];
     if (!notes.includes(n)) notes.push(n);
   });
@@ -1522,7 +1534,7 @@ function renderMenuList() {
             ${drinkArt(d.id, 'item-photo')}
             <div class="item-text">
               <div class="item-title"><strong>${d.name}</strong><span>${priceShort(d.price)}</span></div>
-              <span class="muted">${d.notes.join(' · ')}</span>
+              <span class="muted">${d.notes.join(', ')}</span>
             </div>
           </button>
           <button class="item-add" onclick="go('detail',{id:'${d.id}'})" aria-label="Customize and add ${d.name}">+</button>
@@ -1535,7 +1547,7 @@ function renderMenuList() {
             <span class="feat-photo">${drinkArt(d.id, 'feat-art')}</span>
             <div class="feat-text">
               <div class="item-title"><strong>${d.name}</strong><span>${priceShort(d.price)}</span></div>
-              <span class="muted">${d.notes.join(' · ')}</span>
+              <span class="muted">${d.notes.join(', ')}</span>
             </div>
           </button>
           <button class="item-add" onclick="go('detail',{id:'${d.id}'})" aria-label="Customize and add ${d.name}">+</button>
@@ -1725,7 +1737,7 @@ function orderInput() {
     <div class="oi oi-receipt">
       <span class="muted">You said: “${oi.text}”</span>
       <div class="verdict">We couldn’t find that drink on the menu.${r.suggestions.length ? ' Did you mean:' : ''}</div>
-      ${r.suggestions.map(x => `<button onclick="oiClose(); go('detail',{id:'${x.id}'})">${x.name} · ${x.notes.join(' · ')}</button>`).join('')}
+      ${r.suggestions.map(x => `<button onclick="oiClose(); go('detail',{id:'${x.id}'})">${x.name}: ${x.notes.join(', ')}</button>`).join('')}
       <div class="row"><button onclick="oiEdit()">Retype</button><button onclick="oiClose()">Browse the menu</button></div>
     </div>`;
 
@@ -1771,7 +1783,7 @@ function orderInput() {
         </div>` : ''}
       <div class="oi-perf" aria-hidden="true"></div>
       <button class="full" onclick="oiAdd()" ${r.spiritIssue || r.verdict === 'nostock' ? 'disabled' : ''}>
-        ${r.verdict === 'partial' ? 'Add without that' : 'Add to order'} · ${priceTag(unit * r.qty)}
+        ${r.verdict === 'partial' ? 'Add without that' : 'Add to order'}<span class="btn-price">${priceTag(unit * r.qty)}</span>
       </button>
       <div class="row"><button onclick="oiEdit()">Retype</button><button onclick="oiClose()">Cancel</button></div>
     </div>`;
@@ -1870,7 +1882,7 @@ function quizOptions(q, z, size = 'compact') {
 // (A, B and D are kept for reference; set state.alcStyle to see them.)
 //  A  A tag by the name: "Zero-proof" or "Spirited"
 //  B  A small glass badge on the drink picture (the quiz's Spirited / Zero-proof icons)
-//  C  A plain line under the ingredients: "No alcohol" / "Has alcohol · Tequila"
+//  C  A plain line under the ingredients: "No alcohol" / "Has alcohol: Tequila"
 //  D  The picks split under two small headings: No alcohol / With alcohol
 const ALC_STYLES = [['A', 'Tag'], ['B', 'Badge'], ['C', 'Line'], ['D', 'Groups']];
 function alcInfo(d, a) {
@@ -1883,8 +1895,8 @@ function alcTag(info) {
 }
 function alcLine(info) {
   return `<span class="alc-line ${info.zero ? 'is-zero' : 'is-spirit'}">${info.zero
-    ? `No alcohol${info.optional ? ` · can add ${info.other.toLowerCase()}` : ''}`
-    : `Has alcohol · ${info.spirit}`}</span>`;
+    ? `No alcohol${info.optional ? `, can add ${info.other.toLowerCase()}` : ''}`
+    : `Has alcohol: ${info.spirit}`}</span>`;
 }
 function alcBadge(info) {
   const f = info.zero ? 'zero-proof' : 'spirited';
@@ -1908,7 +1920,7 @@ function quizResults(a) {
 //   scroll    B: all three questions stay on the page; answering slides you down to the next; picks at the bottom
 //   chat      C: Bardo asks in chat bubbles, you answer with quick replies; your answers appear as your bubbles
 // "Pictures" can be turned off: answers become plain pills.
-const QUIZ_LAYOUTS = [['accordion', 'A · Fold up'], ['scroll', 'B · One scroll'], ['chat', 'C · Chat']];
+const QUIZ_LAYOUTS = [['accordion', 'A: Fold up'], ['scroll', 'B: One scroll'], ['chat', 'C: Chat']];
 state.quizLayout = 'scroll'; state.quizPics = true;   // chosen: B, all on one scroll, with pictures
 function setQuizLayout(k, pics = state.quizPics) {
   state.quizLayout = k; state.quizPics = pics !== false;
@@ -1972,7 +1984,7 @@ function quizPickRow(d, a) {
             <span class="alc-art">${drinkArt(d.id, 'item-photo')}${show && st === 'B' ? alcBadge(info) : ''}</span>
             <div class="item-text">
               <div class="item-title"><strong>${d.name}${show && st === 'A' ? alcTag(info) : ''}</strong><span>${priceShort(d.price)}</span></div>
-              <span class="muted">${d.notes.join(' · ')}</span>
+              <span class="muted">${d.notes.join(', ')}</span>
               ${show && st === 'C' ? alcLine(info) : ''}
             </div>
           </button>
@@ -2024,7 +2036,7 @@ function detailScreen(s) {
     ${drinkArt(d.id, 'detail-art', sel)}
     <div class="stack">
       <div class="row"><h2>${d.name}</h2><span>${priceTag(unitPrice(d, sel.spirit, false))}</span></div>
-      <span class="muted">${d.cat} · ${d.notes.join(' · ')}</span>
+      <span class="muted">${d.cat}: ${d.notes.join(', ')}</span>
     </div>
     ${detailGroups(d).map(g => optGroup(g.label, g.key, g.options) + (g.key === 'spirit' ? doubleToggle(sel) : '')).join('')}
     <div class="qty">
@@ -2035,7 +2047,7 @@ function detailScreen(s) {
         <button onclick="state.sel.qty++; render()" aria-label="More">+</button>
       </div>
     </div>
-    <button class="full" onclick="addToCart('${d.id}')">Add to order · ${priceTag(unit * sel.qty)}</button>
+    <button class="full" onclick="addToCart('${d.id}')">Add to order<span class="btn-price">${priceTag(unit * sel.qty)}</span></button>
   `;
 }
 
@@ -2059,7 +2071,7 @@ function cartScreen() {
       </div>
     </div>
     <button onclick="closeDrawer()">+ Add something else</button>
-    <span class="muted rc-after">${state.coveredBy ? `${state.coveredBy} is covering your tab. ` : ''}${activeCovering().length ? `You’re also covering ${activeCovering().map(p => p.name).join(', ')}. ` : ''}${state.guestName ? `On ${state.guestName}’s tab · ${PAY[state.payMethod].short}. ` : ''}Nothing is charged until you close your tab.</span>
+    <span class="muted rc-after">${state.coveredBy ? `${state.coveredBy} is covering your tab. ` : ''}${activeCovering().length ? `You’re also covering ${activeCovering().map(p => p.name).join(', ')}. ` : ''}${state.guestName ? `On ${state.guestName}’s tab, paying with ${PAY[state.payMethod].short.replace('Card', 'a card')}. ` : ''}Nothing is charged until you close your tab.</span>
   `;
 }
 
@@ -2127,12 +2139,12 @@ function readyScreen(s) {
 const rrMin = () => state.rr.items.length > 1 ? 0 : 1;
 const rrQtyPill = (it, i) => `<span class="q-pill" onclick="event.stopPropagation()"><button onclick="rrQty(${i},-1)" aria-label="Fewer ${drink(it.id).name}" ${it.qty <= rrMin() ? 'disabled' : ''}>−</button><span>${it.qty}</span><button onclick="rrQty(${i},1)" aria-label="More ${drink(it.id).name}">+</button></span>`;
 const rrItemChanged = i => Object.values(state.rr.adj[i]).some(v => v !== SAME);
-// What changed, in words: "Less sweet · No ice"
-const rrChangeWords = i => ADJUST.filter(q => state.rr.adj[i][q.key] !== SAME).map(q => ADJ_COLS[q.key][state.rr.adj[i][q.key]]).join(' · ');
+// What changed, in words: "Less sweet, No ice"
+const rrChangeWords = i => adjFor(state.rr.items[i].id).filter(q => state.rr.adj[i][q.key] !== SAME).map(q => q[state.rr.adj[i][q.key]]).join(', ');
 // "Changed" marker on the overview rows. Chosen: E, the rust bar. (A–D kept for reference; set state.rrTag to see them.)
 //  A  Pill: a small rust "Changed" pill under the drink
 //  B  Dot: a rust dot after the drink's name
-//  C  Words: what changed, in rust, instead of a tag ("Less sweet · No ice")
+//  C  Words: what changed, in rust, instead of a tag ("Less sweet, No ice")
 //  D  Pencil: a small ✎ Edited label, quieter, outlined
 //  E  Bar: a rust bar down the left edge of the row (the current pick)
 const CHANGED_STYLES = [['A', 'Pill'], ['B', 'Dot'], ['C', 'Words'], ['D', 'Pencil'], ['E', 'Bar']];
@@ -2147,7 +2159,7 @@ function changedMark(i, where) {
 }
 function rrSubmitBtn(finals) {
   const total = sum(finals, i => i.qty * i.unit);
-  return `<button class="full" onclick="rrConfirm()" ${finals.every(f => f.qty === 0) ? 'disabled' : ''}>${rrChanged() ? 'Reorder with changes' : 'Reorder the same'} · ${priceTag(total)}</button>`;
+  return `<button class="full" onclick="rrConfirm()" ${finals.every(f => f.qty === 0) ? 'disabled' : ''}>${rrChanged() ? 'Reorder with changes' : 'Reorder the same'}<span class="btn-price">${priceTag(total)}</span></button>`;
 }
 
 // 3 or more drinks: an overview first. Each drink is a row (picture, how it'll be made, quantity);
@@ -2347,7 +2359,7 @@ function scannedScreen(s) {
       <strong>Buy ${f.name}’s last drink</strong>
       <span class="muted">Covers the last drink ${f.name} ordered.</span>
       <button class="full" onclick="buyLastDrink('${f.name}')" ${bought ? 'disabled' : ''}>
-        ${bought ? 'Already bought' : `Buy it · ${money(f.lastRound)}`}
+        ${bought ? 'Already bought' : `Buy it<span class="btn-price">${money(f.lastRound)}</span>`}
       </button>
     </div>
 
@@ -2442,7 +2454,7 @@ function onItsWay() {
         <button class="row" style="text-align:left;font:inherit;background:none;border:1px solid;padding:8px" onclick="go('status',{orderId:${o.id}})">
           <div class="stack" style="gap:0">
             <span>${statusLabel(o.status)}${o.status === 'ready' ? ': pick it up at the bar' : ''}</span>
-            <span class="muted">#${o.id} · ${names(o.items)}</span>
+            <span class="muted">#${o.id}: ${names(o.items)}</span>
           </div>
           <span aria-hidden="true">›</span>
         </button>`).join('')}
@@ -2456,7 +2468,7 @@ function paidScreen() {
   return `
     <div class="stack">
       <h2>You’re all set</h2>
-      <span class="muted">Receipt ${r.no} · ${r.time}</span>
+      <span class="muted">Receipt ${r.no} at ${r.time}</span>
     </div>
     <div class="section">
       <strong>Your items</strong>
@@ -2589,7 +2601,7 @@ function renderBanner() {
   const ready = readyOrders();
   $('#readypill').innerHTML = id || !ready.length ? '' : `
     <button onclick="reopenNotice(${ready[0].id})">
-      ${ALERT_ICON}${ready.length > 1 ? `${ready.length} orders ready` : `Your order is ready · #${ready[0].id}`}<span aria-hidden="true">›</span>
+      ${ALERT_ICON}${ready.length > 1 ? `${ready.length} orders ready` : `Your order #${ready[0].id} is ready`}<span aria-hidden="true">›</span>
     </button>`;
 }
 function reopenNotice(id) { state.banner = id; renderBanner(); }
@@ -2780,7 +2792,7 @@ function runScene(k) {
   if (k === 'pickup')  { add('c1'); const o = send(); o.status = 'ready'; state.banner = o.id; render(); }
   if (k === 'status')  { add('h6'); const o = send(); o.status = 'making'; go('status', { orderId: o.id }); }
   if (k === 'tab')     { pickedUp1(); add('h6'); send().status = 'making'; navRoot('tab'); }
-  if (k === 'reorder') { pickedUp1(); navRoot('menu'); sameAgain(); }
+  if (k === 'reorder') { add('h2'); const o = send(); o.status = 'ready'; o.closed = true; navRoot('menu'); sameAgain(); }   // Smoked Cherry: shows its own questions (Smoke, Sweetness)
   if (k === 'quiz')    { go('quiz'); }
   if (k === 'checkout') { add('c1'); add('h6'); render(); CK.name = 'Sophie'; ckOpen(); }
   if (k === 'party')   { pickedUp1(); state.partyOpen = true; navRoot('tab'); simCoveredBy('Ben'); requestAnimationFrame(() => $('.fake-qr').closest('details').scrollIntoView({ block: 'start' })); }
